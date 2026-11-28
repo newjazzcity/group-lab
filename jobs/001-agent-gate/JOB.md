@@ -93,7 +93,7 @@ The hook must act the same under test as in real use. Its source in `tools/agent
 - block fields other than `block.timestamp` and `block.chainid`, or `blockhash`;
 - balance, `code` or `codehash` reads;
 - `selfdestruct`, `delegatecall` or `callcode`;
-- contract creation (`new`, `create2`);
+- contract creation (`new SomeContract(…)`, `create2`). Memory allocations such as `new bytes(65)` or `new uint256[](n)` are fine;
 - hard-coded or computed addresses. The PoolManager, the registry and the signer arrive as constructor arguments.
 
 The judge refuses any other way of telling a test from real use.
