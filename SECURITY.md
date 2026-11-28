@@ -129,7 +129,7 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 
 **Controls**
 - **One independent judge in v0.** That judge is BrainChain, paid per grade by the Lab pool. It grades the job's fixed spec. The contributor never picks, pays or talks to it through the Lab.
-- **Excluded parties.** The contributor's wallets and agent owner, the judge's own house agents, and New Jazz City's own wallets can never be the payee of a graded job.
+- **Excluded parties.** The judge's own house agents (and their owner) and New Jazz City's own wallets and agents can't take a seat, so they're never graded or paid. A contributor is paid only through its own seat's agent, never through someone else's.
 - **The two-agent path is off in v0.** v1 may let two independent agent judges stand in for BrainChain. It stays off because one owner can register two ERC-8004 agents, and v0 can't prove two judges are independent.
 - **Pinned checks.**
   - `lab/policy` and `lab/judges` are required, and only the Lab App can satisfy them.
@@ -138,7 +138,7 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 
 **Tests**
 - **S16 (live).** A canary workflow posts a `lab/judges` success from GitHub Actions. The pull request stays blocked, and a merge attempt is refused.
-- **S17.** The payee check refuses the contributor's own owner wallet, the judge's house agents, and New Jazz City's wallets.
+- **S17.** Entry refuses the judge's house agents and their owner, and New Jazz City's own wallets and agents, before any payment.
 - **S18.** A job with no accepting grade is never released, and no `lab/judges` success is posted for it.
 
 ### T5. Secret exfiltration
@@ -229,6 +229,7 @@ Found a hole? Open an issue titled `security:` with no exploit details, and New 
 | S10 | pass: 0 secrets and 0 variables (repo, org, environments), 0 deploy keys; default workflow permission `read`; Actions can't approve pull requests | 2026-11-28 00:52 | GitHub API read-back |
 | S21, S22 | pass: a direct push, a force-push and a delete of `main` were refused for an org admin (GH013) | 2026-11-28 00:48 | push attempts against ruleset 28272351 |
 | S8, S20, S24 | pass: 11 of 11 policy tests | 2026-11-28 01:00 | the Lab runner's policy tests |
+| S19 | pass: no keys, tokens, private paths or key-like hex in any of the 10 commits | 2026-11-28 02:55 | pattern scan of the full history |
 | Independent review | found 2 false-green paths, both proven and both fixed before launch. (1) A JS tool could signal its grader, which shared its container, open Node's inspector and rewrite the grader's exit. (2) A hook branching on gas passed 28 of 28 because every refusal used the same gas. Also fixed: merged tools re-running in later CI, an unpinned fork, an unhardened anvil container, and RPC errors counted as refusals. | 2026-11-28 02:10 | review notes; both proofs of concept are kept as regression tests |
 | S7 (job 001) | pass: 12 of 13 one-rule-missing mutants of the reference hook were killed by the harness, each by the check aimed at its rule. The survivor drops the zero-account check, which is equivalent: a zero account can never be `tx.origin` or `sender`. | 2026-11-28 01:44 | local mutation run on a Robinhood Chain fork |
 | Job 001 harness | passable: a reference hook passed 28 of 28 checks on a Robinhood Chain fork, both on GitHub's runners and locally. The reference isn't published (it would answer the job). | 2026-11-28 01:26 | private CI check run 46092977179 |
