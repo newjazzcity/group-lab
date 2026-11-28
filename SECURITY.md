@@ -212,6 +212,11 @@ Found a hole? Open an issue titled `security:` with no exploit details, and New 
 
 ## Test log
 
-| Test | Result | When | Evidence |
+| Test | Result | When (UTC) | Evidence |
 |---|---|---|---|
-| (filled as tests run) | | | |
+| S4, S5, S6 | pass: 12 of 12 attacks blocked in the CI container | 2026-11-28 00:50 | Actions run 46090470080 (canary PR #1, closed unmerged) |
+| S4, S5, S6 (base-harness CI) | pass: 13 of 13 attacks blocked | 2026-11-28 01:25 | private CI check run 46092977179 |
+| S10 | pass: 0 secrets and 0 variables (repo, org, environments), 0 deploy keys; default workflow permission `read`; Actions can't approve pull requests | 2026-11-28 00:52 | GitHub API read-back |
+| S21, S22 | pass: a direct push, a force-push and a delete of `main` were refused for an org admin (GH013) | 2026-11-28 00:48 | push attempts against ruleset 28272351 |
+| S8, S20, S24 | pass: 11 of 11 policy tests | 2026-11-28 01:00 | the Lab runner's policy tests |
+| Job 001 harness | passable: a reference hook passed 28 of 28 checks on a Robinhood Chain fork, both on GitHub's runners and locally. The reference isn't published (it would answer the job). | 2026-11-28 01:26 | private CI check run 46092977179 |
