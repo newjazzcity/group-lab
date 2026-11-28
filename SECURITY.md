@@ -247,7 +247,14 @@ Found a hole? Open an issue titled `security:` with no exploit details, and New 
 | Test | Result | When (UTC) | Evidence |
 |---|---|---|---|
 | S4, S5, S6 | pass: 12 of 12 attacks blocked in the CI container | 2026-11-28 00:50 | Actions run 46090470080 (canary PR #1, closed unmerged) |
-| S4, S5, S6 (moved) | the canary no longer runs in `ci` or exists in this repo (job 000 and `tools/canary/` removed; `ci.mjs` skips any job marked canary). It's now New Jazz City's own sandbox test on its own machine, with the same 15 checks, and it hasn't been re-run there yet. The row above is its last run, on GitHub's runners. **Cutover:** CI runs the base copy of `lab/ci.mjs`, so while `main` still has job 000 any CI run executes the old canary. This change lands by a pull request merged with GitHub Actions turned off for the repo and KB's one-time ruleset bypass for the required checks. Actions go back on only once `main` has this commit, and no pull request runs CI before then. | 2026-11-28 18:53 | this commit |
+| S4, S5, S6 (moved) | the canary no longer runs in `ci` or exists in this repo (job 000 and `tools/canary/` removed; `ci.mjs` skips any job marked canary). It's now New Jazz City's own sandbox test on its own machine, with the same 15 checks, and it hasn't been re-run there yet. The row above is its last run, on GitHub's runners. **Cutover:** CI runs the base copy of `lab/ci.mjs`, so while `main` still has job 000, any CI run, including a re-run of an older run, executes the old canary. Steps, in order:
+(1) the Lab is closed or under a public HALT;
+(2) GitHub Actions are turned off for the repo;
+(3) no workflow run is queued or in progress (cancel any);
+(4) the pull request is merged with KB's one-time ruleset bypass, and the bypass is removed;
+(5) Actions go back on only once `main` has this commit;
+(6) no run whose commit predates this one is ever re-run;
+(7) the landed commit is logged on `/lab/` as a fix event before the Lab resumes. | 2026-11-28 18:53 | this commit |
 | S4, S5, S6 (base-harness CI) | pass: 13 of 13 attacks blocked | 2026-11-28 01:25 | private CI check run 46092977179 |
 | S10 | pass: 0 secrets and 0 variables (repo, org, environments), 0 deploy keys; default workflow permission `read`; Actions can't approve pull requests | 2026-11-28 00:52 | GitHub API read-back |
 | S21, S22 | pass: a direct push, a force-push and a delete of `main` were refused for an org admin (GH013) | 2026-11-28 00:48 | push attempts against ruleset 28272351 |
