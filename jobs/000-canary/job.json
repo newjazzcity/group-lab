@@ -1,9 +1,0 @@
-{
-  "id": "000",
-  "title": "canary: CI isolation, runs on every CI (SECURITY.md S4-S7)",
-  "tool": "canary",
-  "entry": "tools/canary/cli.mjs",
-  "status": "canary",
-  "harness": "jobs/000-canary/acceptance/run.mjs",
-  "kind": "js"
-}

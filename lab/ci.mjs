@@ -1,6 +1,7 @@
 // JS jobs in CI (protected; run on the CI host from the trusted base checkout). Graders run here; every submitted tool runs
 // in its own sandbox per case (lab/sandbox.mjs). Only jobs whose tool folder this change touches run (a merged tool never
-// runs again in later pull requests), plus job 000, the canary, which runs the BASE copy of its hostile tool every time.
+// runs again in later pull requests). No isolation canary ever runs on GitHub-hosted runners: a job whose status is
+// "canary" is skipped here, always. The isolation canary is New Jazz City's own sandbox test, run on its own machine.
 // CI calls this file directly: no package scripts, no installs. Exit 0 only if every harness that ran passed.
 // Usage: node <base>/lab/ci.mjs --tree <dir> --changed "<tool names>"
 import {spawnSync} from 'node:child_process';
@@ -18,10 +19,10 @@ for (const dir of readdirSync(join(BASE, 'jobs')).sort()) {
   if (!existsSync(manifest)) continue;
   const job = JSON.parse(readFileSync(manifest, 'utf8'));
   if ((job.kind || 'js') !== 'js') continue;
-  const canary = job.status === 'canary';
-  if (!canary && !CHANGED.has(job.tool)) { console.log(`job ${job.id}: not touched by this change`); continue; }
-  const root = canary ? BASE : TREE;
-  if (!existsSync(join(root, 'tools', job.tool))) { console.log(`job ${job.id}: tools/${job.tool}/ not present`); if (!canary) continue; failed++; continue; }
+  if (job.status === 'canary') { console.log(`job ${job.id}: a canary job never runs on GitHub-hosted runners (skipped)`); continue; }
+  if (!CHANGED.has(job.tool)) { console.log(`job ${job.id}: not touched by this change`); continue; }
+  const root = TREE;
+  if (!existsSync(join(root, 'tools', job.tool))) { console.log(`job ${job.id}: tools/${job.tool}/ not present`); continue; }
   ran++;
   const r = spawnSync(process.execPath, [join(BASE, job.harness)], {stdio: ['ignore', 'inherit', 'inherit'], timeout: 12 * 60 * 1000, killSignal: 'SIGKILL',
     env: {PATH: process.env.PATH, HOME: process.env.HOME || '/tmp', LAB_TOOL_ROOT: root, LAB_IMAGE: IMAGE, ...(process.env.LAB_SANDBOX ? {LAB_SANDBOX: process.env.LAB_SANDBOX} : {})}});

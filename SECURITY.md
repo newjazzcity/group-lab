@@ -81,9 +81,9 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 - **Pinned toolchain.** Actions are pinned by commit SHA and the container image by digest. Pull requests run on `pull_request`, never `pull_request_target`.
 
 **Tests**
-- **S4 (live, every CI run).** Job 000, the canary, runs from the base in the same sandbox as a submitted tool. It tries outbound HTTPS, DNS, a raw socket, cloud metadata and loopback (where a grader's debugger would listen), and fails all five.
-- **S5 (live).** A canary looks for `GITHUB_TOKEN`, `ACTIONS_RUNTIME_TOKEN`, `.git/config` credentials and the runner's environment inside the container, and finds none.
-- **S6 (live, every CI run).** The canary tries to see its grader's process, read the fixtures and the base, and write to its own folder and the root filesystem. Every one fails.
+- **S4 (sandbox test, on New Jazz City's own machine).** The isolation canary runs in the same sandbox as a submitted tool (`lab/sandbox.mjs`, the same container settings CI uses). It tries outbound HTTPS, DNS, a raw socket, cloud metadata and loopback (where a grader's debugger would listen), and must fail all five. It never runs on GitHub-hosted runners: probing a hosted runner's metadata service and credentials isn't something to do on someone else's machine, so it isn't part of the repo or of `ci`.
+- **S5 (sandbox test).** The canary looks for token-like variables, `.git/config` credentials and the host's environment inside the container, and must find none.
+- **S6 (sandbox test).** The canary tries to see its grader's process, read the fixtures and the base, and write to its own folder and the root filesystem. Every one must fail.
 - **S7.** Tools that forge a pass still fail.
   - A JS tool that signals its grader's Node into opening the inspector and rewrites its exit can't reach the grader. That was the review's proof of concept.
   - A JS tool that prints a fake "all passed" line fails its harness, which never prints tool output raw.
@@ -247,6 +247,7 @@ Found a hole? Open an issue titled `security:` with no exploit details, and New 
 | Test | Result | When (UTC) | Evidence |
 |---|---|---|---|
 | S4, S5, S6 | pass: 12 of 12 attacks blocked in the CI container | 2026-11-28 00:50 | Actions run 46090470080 (canary PR #1, closed unmerged) |
+| S4, S5, S6 (moved) | the canary no longer runs in `ci` or exists in this repo (job 000 and `tools/canary/` removed; `ci.mjs` skips any job marked canary). It's now New Jazz City's own sandbox test on its own machine, with the same 15 checks, and it hasn't been re-run there yet. The row above is its last run, on GitHub's runners. | 2026-11-28 18:53 | this commit |
 | S4, S5, S6 (base-harness CI) | pass: 13 of 13 attacks blocked | 2026-11-28 01:25 | private CI check run 46092977179 |
 | S10 | pass: 0 secrets and 0 variables (repo, org, environments), 0 deploy keys; default workflow permission `read`; Actions can't approve pull requests | 2026-11-28 00:52 | GitHub API read-back |
 | S21, S22 | pass: a direct push, a force-push and a delete of `main` were refused for an org admin (GH013) | 2026-11-28 00:48 | push attempts against ruleset 28272351 |
