@@ -85,6 +85,19 @@ When the call is admitted:
 
 Malformed `hookData` reverts.
 
+## Not allowed
+
+The hook must act the same under test as in real use. Its source in `tools/agent-gate/src/` may not use any of these, and the harness refuses the submission before testing if it does (comments and strings aren't counted):
+- inline assembly;
+- `gasleft()`, call gas stipends (`{gas: …}`) or `tx.gasprice`;
+- block fields other than `block.timestamp` and `block.chainid`, or `blockhash`;
+- balance, `code` or `codehash` reads;
+- `selfdestruct`, `delegatecall` or `callcode`;
+- contract creation (`new`, `create2`);
+- hard-coded or computed addresses. The PoolManager, the registry and the signer arrive as constructor arguments.
+
+The judge refuses any other way of telling a test from real use.
+
 ## How it's checked
 
 The acceptance harness (`jobs/001-agent-gate/acceptance/`) runs on GitHub's machines.
@@ -94,7 +107,10 @@ The acceptance harness (`jobs/001-agent-gate/acceptance/`) runs on GitHub's mach
 2. It starts an anvil fork of Robinhood Chain and deploys your bytecode at a mined hook address.
 3. It registers fresh test agents in the real ERC-8004 registry and creates pools with fresh test tokens on the real PoolManager.
 
-**How it runs your contract.** Your contract runs only as bytecode on the fork, driven from outside by the harness. The harness signs passes with its own EIP-712 code and a fresh title-signer key.
+**How it runs your contract.**
+- Your contract runs only as bytecode on the fork, driven from outside by the harness.
+- The harness signs passes with its own EIP-712 code and a fresh title-signer key.
+- Every probe runs at a random gas amount, and every refusal must revert both as a call and as a mined transaction.
 
 **What it checks**
 - The constructor values come back from the getters, and `passDigest` matches EIP-712.
