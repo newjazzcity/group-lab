@@ -1,0 +1,36 @@
+# Group Lab CI. Protected: pull requests may not change it, and the Lab bot has no permission to push workflow files.
+# No secrets exist; the token is read-only and never enters the test container (SECURITY.md, T2).
+name: ci
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out (no credentials kept)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Acceptance (no network, read-only tree, no token)
+        env:
+          IMAGE: node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+        run: |
+          stop="$(openssl rand -hex 16)"
+          echo "::stop-commands::${stop}"
+          set +e
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 1g --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,size=64m --user 1000:1000 \
+            -e LAB_SEED="${GITHUB_SHA}" -v "${GITHUB_WORKSPACE}:/lab:ro" -w /lab "${IMAGE}" node lab/ci.mjs
+          rc=$?
+          echo "::${stop}::"
+          exit $rc

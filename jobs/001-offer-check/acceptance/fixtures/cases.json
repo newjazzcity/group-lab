@@ -1,0 +1,2097 @@
+[
+ {
+  "name": "rh-v1-clean",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "rh-v2-clean",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "rh-lowercase-asset",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "base-clean",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "base",
+      "maxAmountRequired": "250000",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+       "name": "USD Coin",
+       "version": "2"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+    "amount": "250000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "solana-clean",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "maxAmountRequired": "900000",
+      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "payTo": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "feePayer": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "payTo": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+    "amount": "900000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "both-amounts-equal",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      },
+      "maxAmountRequired": "10000"
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "header-v2",
+  "input": {
+   "header": "eyJ4NDAyVmVyc2lvbiI6MiwiYWNjZXB0cyI6W3sic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1OjQ2NjMiLCJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHg1ZmM1MzYwRDA0MDBhMEZkNGYyYWY1NTJBREQwNDJENzE2RjFkMTY4IiwicGF5VG8iOiIweDE0NzliRTA3RTI2OTc2RmQ3MTJkYjM0ZjdCYzFCOEFjNTIzZjgwNmUiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiR2xvYmFsIERvbGxhciIsInZlcnNpb24iOiIxIn19LHsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJtYXhBbW91bnRSZXF1aXJlZCI6IjI1MDAwMCIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwicGF5VG8iOiIweEMxM0Q4MjZBMjY2Qzc5ODA2MmZCZEY5Mzc2NzYxRmJFQTQyQzNhZDAiLCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsImV4dHJhIjp7Im5hbWUiOiJVU0QgQ29pbiIsInZlcnNpb24iOiIyIn19XX0="
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "header-wins-over-offer",
+  "input": {
+   "header": "eyJ4NDAyVmVyc2lvbiI6MiwiYWNjZXB0cyI6W3sic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJtYXhBbW91bnRSZXF1aXJlZCI6IjI1MDAwMCIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwicGF5VG8iOiIweEMxM0Q4MjZBMjY2Qzc5ODA2MmZCZEY5Mzc2NzYxRmJFQTQyQzNhZDAiLCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsImV4dHJhIjp7Im5hbWUiOiJVU0QgQ29pbiIsInZlcnNpb24iOiIyIn19XX0=",
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+    "amount": "250000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "second-option-picked",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360d0400a0fd4f2af552add042d716f1d169",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     },
+     {
+      "scheme": "exact",
+      "network": "base",
+      "maxAmountRequired": "250000",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+       "name": "USD Coin",
+       "version": "2"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 1,
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+    "amount": "250000",
+    "scheme": "exact"
+   },
+   "problems": [
+    {
+     "code": "FAKE_ASSET",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "cap-skips-first",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "5000001",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     },
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "4999999",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   },
+   "policy": {
+    "maxAmount": "5000000"
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 1,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "4999999",
+    "scheme": "exact"
+   },
+   "problems": [
+    {
+     "code": "OVER_CAP",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "cap-equal-is-fine",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   },
+   "policy": {
+    "maxAmount": "10000"
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "networks-policy",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     },
+     {
+      "scheme": "exact",
+      "network": "base",
+      "maxAmountRequired": "250000",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+       "name": "USD Coin",
+       "version": "2"
+      }
+     }
+    ]
+   },
+   "policy": {
+    "networks": [
+     "eip155:8453"
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 1,
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+    "amount": "250000",
+    "scheme": "exact"
+   },
+   "problems": [
+    {
+     "code": "NETWORK_NOT_ALLOWED",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "policy-wrong-types-ignored",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   },
+   "policy": {
+    "maxAmount": 5,
+    "networks": "eip155:8453"
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "policy-not-object-ignored",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   },
+   "policy": "none"
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "timeout-bounds",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 1,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     },
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 3600,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "stdin-not-json",
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_INPUT",
+     "at": null
+    }
+   ]
+  },
+  "raw": "this is not json {"
+ },
+ {
+  "name": "stdin-array",
+  "input": [
+   1,
+   2
+  ],
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_INPUT",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "no-offer-no-header",
+  "input": {
+   "policy": {}
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_INPUT",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "header-not-base64-json",
+  "input": {
+   "header": "%%%not base64%%%"
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_INPUT",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "header-base64-of-text",
+  "input": {
+   "header": "aGVsbG8="
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_INPUT",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "offer-not-object",
+  "input": {
+   "offer": "pay me"
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_INPUT",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "bad-version",
+  "input": {
+   "offer": {
+    "x402Version": 3,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_VERSION",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "version-as-string",
+  "input": {
+   "offer": {
+    "x402Version": "1",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_VERSION",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "no-accepts",
+  "input": {
+   "offer": {
+    "x402Version": 1
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "NO_ACCEPTS",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "empty-accepts",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": []
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "NO_ACCEPTS",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "accepts-not-list",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": {
+     "network": "base"
+    }
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "NO_ACCEPTS",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "version-and-accepts",
+  "input": {
+   "offer": {
+    "x402Version": 0,
+    "accepts": []
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_VERSION",
+     "at": null
+    },
+    {
+     "code": "NO_ACCEPTS",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "option-not-object",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     null,
+     "x",
+     [
+      {
+       "scheme": "exact",
+       "network": "robinhood",
+       "maxAmountRequired": "10000",
+       "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+       "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+       "maxTimeoutSeconds": 300,
+       "extra": {
+        "name": "Global Dollar",
+        "version": "1"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_OPTION",
+     "at": 0
+    },
+    {
+     "code": "BAD_OPTION",
+     "at": 1
+    },
+    {
+     "code": "BAD_OPTION",
+     "at": 2
+    }
+   ]
+  }
+ },
+ {
+  "name": "offer-level-blocks-pick",
+  "input": {
+   "offer": {
+    "x402Version": 9,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_VERSION",
+     "at": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "scheme-upto",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "upto",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "UNKNOWN_SCHEME",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "unknown-network-skips-address-checks",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "ethereum",
+      "maxAmountRequired": "10000",
+      "asset": "0xnot",
+      "payTo": "nobody",
+      "maxTimeoutSeconds": 300,
+      "extra": {}
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "UNKNOWN_NETWORK",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "network-case-matters",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "Robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "UNKNOWN_NETWORK",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "unknown-network-still-checks-amount",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:1",
+      "maxAmountRequired": "0",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 0,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "UNKNOWN_NETWORK",
+     "at": 0
+    },
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    },
+    {
+     "code": "BAD_TIMEOUT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "unknown-network-not-in-policy",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "arbitrum",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   },
+   "policy": {
+    "networks": [
+     "eip155:4663"
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "UNKNOWN_NETWORK",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "fake-usdg",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360d0400a0fd4f2af552add042d716f1d169",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "FAKE_ASSET",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "base-usdc-on-robinhood",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "FAKE_ASSET",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "asset-missing",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "FAKE_ASSET",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "solana-asset-case-matters",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "solana",
+      "maxAmountRequired": "900000",
+      "asset": "epjfwdd5aufqssqem2qn1xzybapc8g4weggkzwytdt1v",
+      "payTo": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "feePayer": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "FAKE_ASSET",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "name-mismatch",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "USDG",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "NAME_MISMATCH",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "name-missing-extra",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "base",
+      "maxAmountRequired": "250000",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+      "maxTimeoutSeconds": 60
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "NAME_MISMATCH",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "solana-name-not-checked",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "solana",
+      "maxAmountRequired": "900000",
+      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "payTo": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+      "maxTimeoutSeconds": 300,
+      "extra": {}
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "payTo": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+    "amount": "900000",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "payto-short",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_PAYTO",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "payto-not-string",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": 12345,
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_PAYTO",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "payto-zero",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x0000000000000000000000000000000000000000",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "ZERO_PAYTO",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "solana-payto-on-evm",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "base",
+      "maxAmountRequired": "250000",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+       "name": "USD Coin",
+       "version": "2"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_PAYTO",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "evm-payto-on-solana",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "solana",
+      "maxAmountRequired": "900000",
+      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "feePayer": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_PAYTO",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "solana-payto-bad-char",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "solana",
+      "maxAmountRequired": "900000",
+      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "payTo": "9xQeWvG816bUx9EPjHma023yvVM2ZWbrrpZb9PusVFin",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "feePayer": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_PAYTO",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "amount-missing",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "amount-zero",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "0",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "amount-leading-zero",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "007",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "amount-number",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": 10000,
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "amount-decimal",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "1.5",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "amount-79-digits",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "1000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "amount-78-digits",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "999999999999999999999999999999999999999999999999999999999999999999999999999999",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 0,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+    "amount": "999999999999999999999999999999999999999999999999999999999999999999999999999999",
+    "scheme": "exact"
+   },
+   "problems": []
+  }
+ },
+ {
+  "name": "amounts-disagree",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      },
+      "maxAmountRequired": "10001"
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "bad-amount-no-cap-check",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "-1",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   },
+   "policy": {
+    "maxAmount": "5"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "timeout-zero",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 0,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_TIMEOUT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "timeout-over-hour",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 3601,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_TIMEOUT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "timeout-string",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": "300",
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_TIMEOUT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "timeout-missing",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "BAD_TIMEOUT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "everything-wrong",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "x",
+      "network": "robinhood",
+      "maxAmountRequired": "0",
+      "asset": "0x5fc5360d0400a0fd4f2af552add042d716f1d169",
+      "payTo": "0x12",
+      "maxTimeoutSeconds": 1000000000,
+      "extra": null
+     }
+    ]
+   },
+   "policy": {
+    "networks": [
+     "eip155:8453"
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "UNKNOWN_SCHEME",
+     "at": 0
+    },
+    {
+     "code": "NETWORK_NOT_ALLOWED",
+     "at": 0
+    },
+    {
+     "code": "FAKE_ASSET",
+     "at": 0
+    },
+    {
+     "code": "NAME_MISMATCH",
+     "at": 0
+    },
+    {
+     "code": "BAD_PAYTO",
+     "at": 0
+    },
+    {
+     "code": "BAD_AMOUNT",
+     "at": 0
+    },
+    {
+     "code": "BAD_TIMEOUT",
+     "at": 0
+    }
+   ]
+  }
+ },
+ {
+  "name": "cap-and-network",
+  "input": {
+   "offer": {
+    "x402Version": 1,
+    "error": "Payment required",
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "robinhood",
+      "maxAmountRequired": "99",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     },
+     {
+      "scheme": "exact",
+      "network": "base",
+      "maxAmountRequired": "99",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+       "name": "USD Coin",
+       "version": "2"
+      }
+     }
+    ]
+   },
+   "policy": {
+    "maxAmount": "98",
+    "networks": [
+     "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
+    ]
+   }
+  },
+  "expect": {
+   "ok": false,
+   "pick": null,
+   "problems": [
+    {
+     "code": "OVER_CAP",
+     "at": 0
+    },
+    {
+     "code": "NETWORK_NOT_ALLOWED",
+     "at": 0
+    },
+    {
+     "code": "OVER_CAP",
+     "at": 1
+    },
+    {
+     "code": "NETWORK_NOT_ALLOWED",
+     "at": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "fake-usdg-then-real",
+  "input": {
+   "offer": {
+    "x402Version": 2,
+    "accepts": [
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "10000",
+      "asset": "0x5fc5360d0400a0fd4f2af552add042d716f1d169",
+      "payTo": "0x1479bE07E26976Fd712db34f7Bc1B8Ac523f806e",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar"
+      }
+     },
+     {
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "amount": "10000",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+      "maxTimeoutSeconds": 300,
+      "extra": {
+       "name": "Global Dollar",
+       "version": "1"
+      }
+     }
+    ]
+   }
+  },
+  "expect": {
+   "ok": true,
+   "pick": {
+    "index": 1,
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0xC13D826A266C798062fBdF9376761FbEA42C3ad0",
+    "amount": "10000",
+    "scheme": "exact"
+   },
+   "problems": [
+    {
+     "code": "FAKE_ASSET",
+     "at": 0
+    }
+   ]
+  }
+ }
+]
