@@ -4,7 +4,7 @@
 // "canary" is skipped here, always. The isolation canary is New Jazz City's own sandbox test, run on its own machine.
 // Cutover: CI runs the BASE copy of this file, so while main still has job 000 any CI run (or re-run of an older run) executes
 // the old canary. This removal lands by a pull request merged with GitHub Actions OFF and KB's one-time ruleset bypass,
-// with the Lab closed or under a public HALT, following the checklist in SECURITY.md ("S4, S5, S6 (moved)").
+// with the Lab closed or under a public HALT, following the checklist in SECURITY.md ("Canary cutover").
 // CI calls this file directly: no package scripts, no installs. Exit 0 only if every harness that ran passed.
 // Usage: node <base>/lab/ci.mjs --tree <dir> --changed "<tool names>"
 import {spawnSync} from 'node:child_process';
