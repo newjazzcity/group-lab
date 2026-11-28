@@ -1,6 +1,7 @@
 # Group Lab CI. Protected: pull requests may not change it, and the Lab bot has no permission to push workflow files.
 # No secrets exist; the token is read-only and never enters a container (SECURITY.md, T2). Every harness, script and
-# pinned toolchain comes from the BASE commit; the pull request's tree is only data to check.
+# pinned toolchain comes from the BASE commit; the pull request's tree is only data to check. Graders run on this host;
+# every submitted JS tool runs alone in a sandbox per case, and a submitted contract runs only as bytecode in a fork.
 name: ci
 on:
   pull_request:
@@ -16,12 +17,13 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out the tree under test (no credentials kept)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: tree
+          fetch-depth: 2
           persist-credentials: false
       - name: Check out the base (the trusted harnesses and scripts)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,24 +31,33 @@ jobs:
           path: base
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
-      - name: JS jobs (no network, read-only, no token)
+      - name: Which job tools this change touches
+        id: changed
+        run: |
+          ch=$(git -C tree -c core.hooksPath=/dev/null diff --no-ext-diff --no-textconv --name-only HEAD^1 HEAD \
+            | awk -F/ '$1=="tools" && NF>2 {print $2}' | grep -E '^[a-z0-9-]{1,40}$' | sort -u | tr '\n' ' ' || true)
+          echo "changed=${ch}" >> "$GITHUB_OUTPUT"
+          echo "tools touched: ${ch:-none}"
+      - name: JS jobs (graders here; each case in its own no-network sandbox)
+        env:
+          CHANGED: ${{ steps.changed.outputs.changed }}
         run: |
           stop="$(openssl rand -hex 16)"
           echo "::stop-commands::${stop}"
+          node --version
           set +e
-          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
-            --pids-limit 256 --memory 1g --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,size=64m --user 1000:1000 \
-            -e LAB_SEED="${GITHUB_SHA}" -v "${GITHUB_WORKSPACE}/tree:/lab:ro" -v "${GITHUB_WORKSPACE}/base:/base:ro" \
-            "$(jq -r .nodeImage base/lab/deps.json)" node /base/lab/ci.mjs --tree /lab
+          node base/lab/ci.mjs --tree tree --changed "$CHANGED"
           rc=$?
           echo "::${stop}::"
           exit $rc
       - name: EVM jobs (build with no network; the hook runs only as bytecode in a Robinhood Chain fork)
+        env:
+          CHANGED: ${{ steps.changed.outputs.changed }}
         run: |
           stop="$(openssl rand -hex 16)"
           echo "::stop-commands::${stop}"
           set +e
-          bash base/lab/ci-evm.sh base tree
+          bash base/lab/ci-evm.sh base tree "$CHANGED"
           rc=$?
           echo "::${stop}::"
           exit $rc

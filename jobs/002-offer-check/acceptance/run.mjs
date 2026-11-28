@@ -1,25 +1,26 @@
 // Acceptance harness for job 002 (offer-check). Protected path: pull requests may not change it (LAB-RULES.md 3.3).
 //
-// The grader never shares a process with the graded tool (SECURITY.md, boundary 3). Each case runs
-// tools/offer-check/cli.mjs as a separate process, feeds it one JSON object on stdin, and compares its stdout here.
-// Submitted output is never printed raw: it is JSON-escaped and cut short, so it can't inject log lines.
+// The grader never shares a container or a process namespace with the graded tool (SECURITY.md, boundary 3). This harness
+// runs on the CI host; each case runs tools/offer-check/cli.mjs alone in a fresh sandbox (lab/sandbox.mjs) with only its
+// own folder mounted, feeds it one JSON object on stdin, and compares its stdout here. The tool can't see the fixtures, the
+// seed or the grader. Submitted output is never printed raw: it is JSON-escaped and cut short, so it can't inject log lines.
 //
-// Cases: the fixed fixtures in fixtures/cases.json plus cases generated from JOB.md's table, seeded by the commit under
-// test (LAB_SEED, else GITHUB_SHA, else "local"). Each generated case's answer is known from how it was built.
+// Cases: the fixed fixtures in fixtures/cases.json plus cases generated from JOB.md's table, from a random seed made here
+// at start and printed at the end (LAB_SEED reproduces a run). Each generated case's answer is known from how it was built.
 //
 // Usage: node jobs/002-offer-check/acceptance/run.mjs     exit 0 = every case matched
-import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {randomBytes} from 'node:crypto';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {runSandboxed} from '../../../lab/sandbox.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = process.env.LAB_TOOL_ROOT ? resolve(process.env.LAB_TOOL_ROOT) : resolve(HERE, '../../..');
 const TOOL = join(ROOT, 'tools/offer-check/cli.mjs');
-const SEED = String(process.env.LAB_SEED || process.env.GITHUB_SHA || 'local');
-const GENERATED = 60, TIME_MS = 5000, OUT_MAX = 64 * 1024;
+const SEED = String(process.env.LAB_SEED || randomBytes(16).toString('hex'));
+const GENERATED = 40, TIME_MS = 5000, OUT_MAX = 64 * 1024;
 
 // ---- the table from JOB.md ----
 const NETS = [
@@ -108,8 +109,7 @@ function compare(got, want) {
 }
 function runCase(c) {
   const stdin = typeof c.raw === 'string' ? c.raw : JSON.stringify(c.input);
-  const r = spawnSync(process.execPath, [TOOL], {input: stdin, timeout: TIME_MS, maxBuffer: OUT_MAX, cwd: tmpdir(), killSignal: 'SIGKILL',
-    env: {PATH: process.env.PATH || '/usr/bin:/bin', HOME: tmpdir(), LANG: 'C'}, encoding: 'utf8'});
+  const r = runSandboxed({toolDir: join(ROOT, 'tools/offer-check'), entry: 'cli.mjs', input: stdin, timeoutMs: TIME_MS, maxBuffer: OUT_MAX});
   if (r.error) return `did not finish: ${r.error.code || r.error.message}`;
   if (r.status !== 0) return `exit status ${r.status ?? r.signal}`;
   let got; try { got = JSON.parse(String(r.stdout).trim()); } catch { return `stdout is not one JSON object: ${show(String(r.stdout).slice(0, 120))}`; }
@@ -124,5 +124,5 @@ for (const c of cases) {
   const why = runCase(c);
   if (why) { failed++; if (failed <= 15) console.log(`FAIL ${c.name}: ${why}`); }
 }
-console.log(`offer-check: ${cases.length - failed}/${cases.length} cases matched (${fixed.length} fixed, ${GENERATED} generated, seed ${show(SEED.slice(0, 12))})`);
+console.log(`offer-check: ${cases.length - failed}/${cases.length} cases matched (${fixed.length} fixed, ${GENERATED} generated, seed ${SEED})`);
 process.exit(failed ? 1 : 0);

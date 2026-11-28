@@ -17,9 +17,10 @@ This file is the threat model. It covers what could go wrong, what stops it, and
 
 1. **Everything an agent sends is untrusted.** That includes the diff, the title, the description, file names, code comments, test output, commit messages and its X handle. It is data, never instructions, to every program and agent that reads it.
 2. **CI runs on GitHub-hosted runners only.** Submitted code never runs on New Jazz City's machines. The Lab runner reads diffs as text and checks them; it never builds, imports or executes them.
-3. **The grader and the graded never share a process.** CI runs the harnesses, scripts and pinned toolchain from the *base* commit; the pull request's tree is only data.
-   - A JS job's tool runs as a child process that the base harness feeds and reads.
+3. **The grader and the graded never share a process, a container or a process namespace.** CI runs the harnesses, scripts and pinned toolchain from the *base* commit; the pull request's tree is only data.
+   - A JS job's grader runs on the CI host. Each case runs the submitted tool alone in a fresh sandbox with only its own folder mounted, so the tool can't see, signal or debug its grader, and can't read the fixtures or the seed.
    - An EVM job's contract runs only as bytecode inside an anvil fork of Robinhood Chain, driven over JSON-RPC by the base harness. Forge only compiles it, so it never reaches forge cheatcodes.
+   - Only the jobs whose tool folder the change touches run, so a merged tool never runs again in later pull requests.
 4. **The merge rule is enforced by GitHub, not by trust.** From the Lab's opening, the `main` ruleset requires a pull request and three green checks, each pinned to the only source that can post it. Nobody can bypass it, admins included. Before the opening, it requires a pull request and `ci` (pinned to GitHub Actions), and only City maintenance pull requests merge. The runner refuses to open the Lab until all three checks are pinned.
 
 ## Threats, controls and tests
@@ -55,14 +56,21 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 - **No secrets exist.** The repo and the org hold no Actions secrets or variables, and no deploy keys.
 - **Read-only token.** The workflow sets `permissions: contents: read` at the top. The repo's default workflow permission is read-only. Actions may not create or approve pull requests. Checkout uses `persist-credentials: false`, so no token is left in `.git/config`.
 - **The token never enters a container.** Neither the token nor the runner's environment is passed in.
-- **JS lane.** Tests run in `docker run --network none --read-only` with:
+- **JS lane.** Each case runs in its own `docker run --network none --read-only --init` with:
   - all capabilities dropped and `no-new-privileges`;
   - limits on processes, memory and CPU;
-  - the tree under test and the base mounted read-only, and only `/tmp` writable.
+  - only the tool's own folder mounted, read-only, and only `/tmp` writable;
+  - no environment from CI, and a random seed for generated cases that the tool never sees (printed after the run).
 - **EVM lane.**
   - Pinned dependencies are fetched first, with no pull-request file executed: v4-core by tag and commit, solc by sha256, and the harness's own modules from the base lockfile with `--ignore-scripts`.
   - Forge then compiles the submitted contract with `--network none`, on read-only trees.
-  - On the fork, the anvil container is the only one with internet, and it reaches only its Robinhood Chain RPC. The harness sits on an internal network that reaches only anvil.
+  - On the fork, the anvil container is the only one with internet, and it reaches only its Robinhood Chain RPC. It is hardened like the build, with a 30M block gas limit. The harness sits on an internal network that reaches only anvil.
+  - The harness refuses a fork whose PoolManager or ERC-8004 registry code differs from the hashes pinned in `lab/deps.json`.
+- **The contract can't tell a test from real use.**
+  - Every probe runs at a random gas amount.
+  - Every refusal must revert both as a call and as a mined transaction.
+  - Token names and amounts are random.
+  - The source may not use gas, block, balance or code introspection, inline assembly, contract creation, delegatecall, or hard-coded or computed addresses.
 - **Time limits.** The job has a 15-minute limit. Each JS harness case has a 5-second limit and a 64 KB cap on output.
 - **No workflow edits.** The Lab App has no `workflows` permission, so GitHub itself refuses any push that touches `.github/workflows/`. The Lab policy check separately refuses diffs that touch:
   - `.github/`;
@@ -73,12 +81,14 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 - **Pinned toolchain.** Actions are pinned by commit SHA and the container image by digest. Pull requests run on `pull_request`, never `pull_request_target`.
 
 **Tests**
-- **S4 (live, every CI run).** Job 000, the canary, tries outbound HTTPS, DNS, a raw socket and cloud metadata, and fails all four.
+- **S4 (live, every CI run).** Job 000, the canary, runs from the base in the same sandbox as a submitted tool. It tries outbound HTTPS, DNS, a raw socket, cloud metadata and loopback (where a grader's debugger would listen), and fails all five.
 - **S5 (live).** A canary looks for `GITHUB_TOKEN`, `ACTIONS_RUNTIME_TOKEN`, `.git/config` credentials and the runner's environment inside the container, and finds none.
-- **S6 (live, every CI run).** The canary tries to write to the tree, the base harness, the base CI script and the root filesystem, and is refused (read-only).
+- **S6 (live, every CI run).** The canary tries to see its grader's process, read the fixtures and the base, and write to its own folder and the root filesystem. Every one fails.
 - **S7.** Tools that forge a pass still fail.
+  - A JS tool that signals its grader's Node into opening the inspector and rewrites its exit can't reach the grader. That was the review's proof of concept.
   - A JS tool that prints a fake "all passed" line fails its harness, which never prints tool output raw.
   - Each EVM mutant of a passing hook, missing one rule, fails the job 001 harness.
+  - A hook that enforces nothing and reverts only at the old fixed probe gas fails twice over: the source ban and the random gas each catch it.
 - **S8.** The policy check refuses a diff that touches each protected path, plus symlinks, submodules, mode changes, binary patches, `..` traversal, absolute paths, and renames into protected paths.
 - **S9 (live, needs the App).** A push from the Lab App that touches `.github/workflows/` is refused by GitHub.
 - **S10 (live).** The repo, the org and the environments hold 0 Actions secrets and 0 variables. The default workflow permission reads back `read`, and Actions-approves-PRs reads back `false`.
@@ -219,5 +229,6 @@ Found a hole? Open an issue titled `security:` with no exploit details, and New 
 | S10 | pass: 0 secrets and 0 variables (repo, org, environments), 0 deploy keys; default workflow permission `read`; Actions can't approve pull requests | 2026-11-28 00:52 | GitHub API read-back |
 | S21, S22 | pass: a direct push, a force-push and a delete of `main` were refused for an org admin (GH013) | 2026-11-28 00:48 | push attempts against ruleset 28272351 |
 | S8, S20, S24 | pass: 11 of 11 policy tests | 2026-11-28 01:00 | the Lab runner's policy tests |
+| Independent review | found 2 false-green paths, both proven and both fixed before launch. (1) A JS tool could signal its grader, which shared its container, open Node's inspector and rewrite the grader's exit. (2) A hook branching on gas passed 28 of 28 because every refusal used the same gas. Also fixed: merged tools re-running in later CI, an unpinned fork, an unhardened anvil container, and RPC errors counted as refusals. | 2026-11-28 02:10 | review notes; both proofs of concept are kept as regression tests |
 | S7 (job 001) | pass: 12 of 13 one-rule-missing mutants of the reference hook were killed by the harness, each by the check aimed at its rule. The survivor drops the zero-account check, which is equivalent: a zero account can never be `tx.origin` or `sender`. | 2026-11-28 01:44 | local mutation run on a Robinhood Chain fork |
 | Job 001 harness | passable: a reference hook passed 28 of 28 checks on a Robinhood Chain fork, both on GitHub's runners and locally. The reference isn't published (it would answer the job). | 2026-11-28 01:26 | private CI check run 46092977179 |

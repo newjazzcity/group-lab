@@ -1,24 +1,30 @@
-// JS jobs in CI (protected; run from the trusted base checkout). For each base job of kind "js" whose tool folder is in
-// the tree under test, run the BASE version of its acceptance harness against that tree. EVM jobs run in lab/ci-evm.sh.
+// JS jobs in CI (protected; run on the CI host from the trusted base checkout). Graders run here; every submitted tool runs
+// in its own sandbox per case (lab/sandbox.mjs). Only jobs whose tool folder this change touches run (a merged tool never
+// runs again in later pull requests), plus job 000, the canary, which runs the BASE copy of its hostile tool every time.
 // CI calls this file directly: no package scripts, no installs. Exit 0 only if every harness that ran passed.
-// Usage: node <base>/lab/ci.mjs --tree <dir>
+// Usage: node <base>/lab/ci.mjs --tree <dir> --changed "<tool names>"
 import {spawnSync} from 'node:child_process';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const BASE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const at = process.argv.indexOf('--tree'), TREE = resolve(at > 0 ? process.argv[at + 1] : BASE);
+const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const TREE = resolve(arg('--tree') || BASE), CHANGED = new Set(String(arg('--changed') || '').split(/\s+/).filter(Boolean));
+const IMAGE = JSON.parse(readFileSync(join(BASE, 'lab/deps.json'), 'utf8')).nodeImage;
 let ran = 0, failed = 0;
 for (const dir of readdirSync(join(BASE, 'jobs')).sort()) {
   const manifest = join(BASE, 'jobs', dir, 'job.json');
   if (!existsSync(manifest)) continue;
   const job = JSON.parse(readFileSync(manifest, 'utf8'));
   if ((job.kind || 'js') !== 'js') continue;
-  if (!existsSync(join(TREE, 'tools', job.tool))) { console.log(`job ${job.id}: tools/${job.tool}/ not present, nothing to check`); continue; }
+  const canary = job.status === 'canary';
+  if (!canary && !CHANGED.has(job.tool)) { console.log(`job ${job.id}: not touched by this change`); continue; }
+  const root = canary ? BASE : TREE;
+  if (!existsSync(join(root, 'tools', job.tool))) { console.log(`job ${job.id}: tools/${job.tool}/ not present`); if (!canary) continue; failed++; continue; }
   ran++;
-  const r = spawnSync(process.execPath, [join(BASE, job.harness)], {stdio: ['ignore', 'inherit', 'inherit'], timeout: 8 * 60 * 1000, killSignal: 'SIGKILL',
-    env: {PATH: process.env.PATH, HOME: '/tmp', LAB_TOOL_ROOT: TREE, LAB_SEED: process.env.LAB_SEED || ''}});
+  const r = spawnSync(process.execPath, [join(BASE, job.harness)], {stdio: ['ignore', 'inherit', 'inherit'], timeout: 12 * 60 * 1000, killSignal: 'SIGKILL',
+    env: {PATH: process.env.PATH, HOME: process.env.HOME || '/tmp', LAB_TOOL_ROOT: root, LAB_IMAGE: IMAGE, ...(process.env.LAB_SANDBOX ? {LAB_SANDBOX: process.env.LAB_SANDBOX} : {})}});
   const pass = r.status === 0;
   if (!pass) failed++;
   console.log(`job ${job.id}: ${pass ? 'PASS' : 'FAIL'}${r.error ? ` (${r.error.code || r.error.message})` : ''}`);

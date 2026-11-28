@@ -6,16 +6,41 @@
 // fresh random key: the public anvil dev keys are delegated sweepers on Robinhood Chain mainnet, so they're never used.
 // The hook's ABI is fixed in this file (from JOB.md); only its bytecode is read from the build.
 //
+// The hook can't tell a test from real use (independent review, 2026-11-28):
+//   - every probe runs at a random gas amount, and the fork's block gas limit is 30M;
+//   - every refusal runs twice, as an eth_call and as a real transaction that must revert;
+//   - a refusal counts only if it really reverted (an RPC error or a dead fork fails the check);
+//   - token names, amounts and accounts are random each run;
+//   - the source may not use gas, block, balance or code introspection, inline assembly, contract creation,
+//     delegatecall, or hard-coded or computed addresses (JOB.md "Not allowed"). That's checked here on the source text
+//     with comments and strings removed.
+// The fork must be the real Robinhood Chain: the PoolManager and registry code hashes and the registry's implementation
+// slot are pinned in lab/deps.json.
 // Inputs (set by CI, see .github/workflows/ci.yml):
 //   LAB_OUT   forge output: $LAB_OUT/lab (harness contracts) and $LAB_OUT/gate (the submitted hook, built on its own)
 //   LAB_RPC   the anvil fork (default http://127.0.0.1:8545)
 //   LAB_DEPS  the folder holding node_modules/viem (installed from this folder's lockfile with --ignore-scripts)
+//   LAB_SRC   the submitted tools/agent-gate/src folder (read as text only)
+//   LAB_PINS  lab/deps.json (the fork pins)
 // Exit 0 = every check passed.
-import {readFileSync, existsSync} from 'node:fs';
+import {readFileSync, existsSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
+import {randomInt} from 'node:crypto';
 
-const OUT = process.env.LAB_OUT, RPC = process.env.LAB_RPC || 'http://127.0.0.1:8545', DEPS = process.env.LAB_DEPS;
-if (!OUT || !DEPS) { console.log('FAIL setup: LAB_OUT and LAB_DEPS are required'); process.exit(1); }
+const OUT = process.env.LAB_OUT, RPC = process.env.LAB_RPC || 'http://127.0.0.1:8545', DEPS = process.env.LAB_DEPS, SRC = process.env.LAB_SRC, PINS = process.env.LAB_PINS;
+if (!OUT || !DEPS || !SRC || !PINS) { console.log('FAIL setup: LAB_OUT, LAB_DEPS, LAB_SRC and LAB_PINS are required'); process.exit(1); }
+const pins = JSON.parse(readFileSync(PINS, 'utf8')).fork;
+
+// ---- what the source may not use (JOB.md "Not allowed"), checked with comments and string literals removed ----
+const BANNED = [[/\bassembly\b/, 'inline assembly'], [/\bgasleft\b/, 'gasleft()'], [/\bgas\s*:/, 'a call gas stipend'], [/\btx\s*\.\s*gasprice\b/, 'tx.gasprice'],
+  [/\bblock\s*\.\s*(number|coinbase|basefee|blobbasefee|prevrandao|difficulty|gaslimit)\b/, 'block fields other than timestamp and chainid'], [/\b(blockhash|blobhash)\b/, 'blockhash'],
+  [/\.\s*balance\b/, 'balance reads'], [/\.\s*code(hash)?\b/, 'code or codehash reads'], [/\b(extcodehash|extcodesize|selfdestruct|delegatecall|callcode)\b/, 'low-level introspection or delegation'],
+  [/\bnew\s+[A-Za-z_]/, 'contract creation'], [/\bcreate2\b/, 'create2'], [/(?<![0-9a-fA-Fx])0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/, 'a hard-coded address'], [/\baddress\s*\(\s*uint160\s*\(/, 'a computed address']];
+const stripSol = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ').replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""');
+function sources(dir, out = []) { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) sources(p, out); else if (n.endsWith('.sol')) out.push(p); } return out; }
+const banned = [];
+for (const f of sources(SRC)) { const t = stripSol(readFileSync(f, 'utf8')); for (const [re, why] of BANNED) if (re.test(t)) banned.push(`${f.slice(SRC.length + 1)}: ${why}`); }
+if (banned.length) { for (const b of banned) console.log(`FAIL not allowed: ${JSON.stringify(b)}`); console.log('agent-gate: refused before testing (JOB.md "Not allowed")'); process.exit(1); }
 const V = await import(join(DEPS, 'node_modules/viem/_esm/index.js'));
 const {privateKeyToAccount, generatePrivateKey} = await import(join(DEPS, 'node_modules/viem/_esm/accounts/index.js'));
 const {createPublicClient, createWalletClient, createTestClient, http, defineChain, parseAbi, encodeAbiParameters, encodeFunctionData,
@@ -39,7 +64,7 @@ const ROUTER_ABI = parseAbi(['constructor(address manager)',
   `function modifyLiquidity((${KEY}) key, (int24 tickLower, int24 tickUpper, int256 liquidityDelta, bytes32 salt) params, bytes hookData) returns (int256)`,
   `function swap((${KEY}) key, (bool zeroForOne, int256 amountSpecified, uint160 sqrtPriceLimitX96) params, bytes hookData) returns (int256)`,
   'function registerSelf(address registry, string uri) returns (uint256)']);
-const TOKEN_ABI = parseAbi(['constructor(string name)', 'function mint(address to, uint256 amount)', 'function approve(address spender, uint256 amount) returns (bool)', 'function balanceOf(address) view returns (uint256)']);
+const TOKEN_ABI = parseAbi(['constructor(string name, string symbol)', 'function mint(address to, uint256 amount)', 'function approve(address spender, uint256 amount) returns (bool)', 'function balanceOf(address) view returns (uint256)']);
 const REG_ABI = parseAbi(['function register(string uri) returns (uint256)', 'function ownerOf(uint256) view returns (address)', 'function getAgentWallet(uint256) view returns (address)',
   'function setAgentWallet(uint256 agentId, address newWallet, uint256 deadline, bytes signature)',
   'function transferFrom(address from, address to, uint256 tokenId)', 'event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)']);
@@ -63,6 +88,9 @@ async function check(name, fn) {
   catch (e) { results.push([name, e]); console.log(`FAIL ${name}: ${short(e)}`); }
 }
 const must = (cond, why) => { if (!cond) throw Error(why); };
+const G = () => BigInt(randomInt(1_200_000, 29_000_000)); // a fresh random gas amount for every probe
+const WALLETS = new Map(); // address -> wallet client, so a refusal can also be sent as a real transaction
+const word = () => Array.from({length: randomInt(4, 10)}, () => 'abcdefghijklmnopqrstuvwxyz'[randomInt(0, 26)]).join('');
 
 // ---- chain ----
 const chain = defineChain({id: 4663, name: 'Robinhood Chain (fork)', nativeCurrency: {name: 'Ether', symbol: 'ETH', decimals: 18}, rpcUrls: {default: {http: [RPC]}}});
@@ -74,16 +102,22 @@ let failedSetup = null;
 const ctx = {};
 try {
   must(await pub.getChainId() === 4663, 'the fork is not Robinhood Chain');
-  must(((await pub.getCode({address: POOL_MANAGER})) || '0x').length > 1000, 'no PoolManager on the fork');
-  must(((await pub.getCode({address: REGISTRY})) || '0x').length > 2, 'no ERC-8004 registry on the fork');
-  const fresh = async () => { const a = privateKeyToAccount(generatePrivateKey()); await test.setBalance({address: a.address, value: 10n ** 20n}); return {a, w: createWalletClient({account: a, chain, transport: http(RPC, {timeout: 60000})})}; };
+  must(keccak256((await pub.getCode({address: POOL_MANAGER})) || '0x') === pins.poolManagerCodeHash, 'the PoolManager code is not the pinned one');
+  must(keccak256((await pub.getCode({address: REGISTRY})) || '0x') === pins.registryProxyCodeHash, 'the registry proxy code is not the pinned one');
+  const impl = await pub.getStorageAt({address: REGISTRY, slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'});
+  must(BigInt(impl) === BigInt(pins.registryImplementation), 'the registry implementation is not the pinned one');
+  must(keccak256((await pub.getCode({address: pins.registryImplementation})) || '0x') === pins.registryImplementationCodeHash, 'the registry implementation code is not the pinned one');
+  await test.mine({blocks: 1}); // the fork's own head carries the chain's 2^50 limit; anvil's blocks carry --gas-limit
+  must((await pub.getBlock()).gasLimit <= 30_000_000n, 'the fork block gas limit must be 30M (anvil --gas-limit)');
+  const fresh = async () => { const a = privateKeyToAccount(generatePrivateKey()); await test.setBalance({address: a.address, value: BigInt(randomInt(50, 500)) * 10n ** 18n});
+    const w = createWalletClient({account: a, chain, transport: http(RPC, {timeout: 60000})}); WALLETS.set(a.address.toLowerCase(), w); return {a, w}; };
   const send = async (w, req) => { const hash = await w.writeContract({...req, chain}); const rc = await pub.waitForTransactionReceipt({hash}); if (rc.status !== 'success') throw Error(`${req.functionName} reverted`); return rc; };
   const deploy = async (w, abi, bytecode, args) => { const hash = await w.deployContract({abi, bytecode, args, chain}); const rc = await pub.waitForTransactionReceipt({hash}); if (rc.status !== 'success' || !rc.contractAddress) throw Error('deploy failed'); return rc.contractAddress; };
   const [D, A1, A2, A3, S, W2] = [await fresh(), await fresh(), await fresh(), await fresh(), await fresh(), await fresh()];
   const signer = privateKeyToAccount(generatePrivateKey()), wrongSigner = privateKeyToAccount(generatePrivateKey());
   // harness contracts
   const TOKEN = artifact('lab', 'TestToken.sol', 'TestToken'), ROUTER = artifact('lab', 'LabRouter.sol', 'LabRouter'), GATE = artifact('gate', 'AgentGate.sol', 'AgentGate');
-  const ta = await deploy(D.w, TOKEN_ABI, TOKEN, ['Lab A']), tb = await deploy(D.w, TOKEN_ABI, TOKEN, ['Lab B']);
+  const ta = await deploy(D.w, TOKEN_ABI, TOKEN, [word(), word().toUpperCase().slice(0, 5)]), tb = await deploy(D.w, TOKEN_ABI, TOKEN, [word(), word().toUpperCase().slice(0, 5)]);
   const [c0, c1] = BigInt(ta) < BigInt(tb) ? [ta, tb] : [tb, ta];
   const R1 = await deploy(D.w, ROUTER_ABI, ROUTER, [POOL_MANAGER]), R2 = await deploy(D.w, ROUTER_ABI, ROUTER, [POOL_MANAGER]);
   // the hook at a mined CREATE2 address with exactly the two flags
@@ -111,7 +145,7 @@ try {
   must(getAddress(await pub.readContract({address: REGISTRY, abi: REG_ABI, functionName: 'ownerOf', args: [idR2]})) === getAddress(R2), 'the contract agent is not registered to itself');
   // tokens and approvals
   for (const u of [D, A1, A2, A3, S, W2]) for (const t of [c0, c1]) {
-    await send(D.w, {address: t, abi: TOKEN_ABI, functionName: 'mint', args: [u.a.address, 10n ** 24n]});
+    await send(D.w, {address: t, abi: TOKEN_ABI, functionName: 'mint', args: [u.a.address, BigInt(randomInt(100, 10_000)) * 10n ** 21n]});
     for (const r of [R1, R2]) await send(u.w, {address: t, abi: TOKEN_ABI, functionName: 'approve', args: [r, 2n ** 256n - 1n]});
   }
   const key = {currency0: c0, currency1: c1, fee: 3000, tickSpacing: 60, hooks: gate};
@@ -130,13 +164,22 @@ async function pass(o = {}) {
 const sign = (p, by = signer) => by.signTypedData({domain, types: PASS_TYPES, primaryType: 'TitlePass', message: p});
 const hookData = (p, sig) => encodeAbiParameters(HOOKDATA, [p, sig]);
 const addParams = (d = 10n ** 18n) => ({tickLower: -600, tickUpper: 600, liquidityDelta: d, salt: pad('0x0', {size: 32})});
-const swapParams = () => ({zeroForOne: true, amountSpecified: -(10n ** 15n), sqrtPriceLimitX96: MIN_SQRT + 1n});
+const swapParams = () => ({zeroForOne: true, amountSpecified: -BigInt(randomInt(100, 5000)) * 10n ** 12n, sqrtPriceLimitX96: MIN_SQRT + 1n});
 const swapData = hd => encodeFunctionData({abi: ROUTER_ABI, functionName: 'swap', args: [key, swapParams(), hd]});
 const addData = hd => encodeFunctionData({abi: ROUTER_ABI, functionName: 'modifyLiquidity', args: [key, addParams(), hd]});
-const calls = async (from, to, data) => { await pub.call({account: from, to, data}); return true; };
+const calls = async (from, to, data) => { await pub.call({account: from, to, data, gas: G()}); return true; };
+const isRevert = e => { for (let c = e; c; c = c.cause) if (/revert/i.test(`${c.name} ${c.shortMessage || ''} ${c.details || ''} ${c.message || ''}`.slice(0, 2000)) && !/timeout|fetch failed|ECONNREFUSED|socket/i.test(`${c.details || ''}`)) return true; return false; };
+// A refusal must hold both ways at random gas: an eth_call that reverts, and a real transaction that is mined reverted.
 async function refused(from, to, data) {
-  let ok = false; try { await pub.call({account: from, to, data, gas: 10_000_000n}); ok = true; } catch {}
-  must(!ok, 'the call went through; it must be refused');
+  let outcome = 'went through';
+  try { await pub.call({account: from, to, data, gas: G()}); } catch (e) { outcome = isRevert(e) ? 'reverted' : `errored: ${short(e)}`; }
+  must(outcome === 'reverted', `the call ${outcome}; it must revert`);
+  const w = WALLETS.get(from.toLowerCase());
+  if (w) {
+    const hash = await w.sendTransaction({to, data, gas: G(), chain});
+    const rc = await pub.waitForTransactionReceipt({hash});
+    must(rc.status === 'reverted', 'the transaction was mined successfully; it must revert');
+  }
 }
 const admittedIn = (rc, p) => rc.logs.filter(l => l.address.toLowerCase() === gate.toLowerCase()).map(l => { try { return decodeEventLog({abi: GATE_ABI, ...l}); } catch { return null; } })
   .some(e => e?.eventName === 'Admitted' && e.args.agentId === p.agentId && getAddress(e.args.account) === getAddress(p.account) && e.args.titleHash === p.titleHash);
@@ -155,11 +198,11 @@ await check('passDigest is the EIP-712 digest', async () => {
   must(got === hashTypedData({domain, types: PASS_TYPES, primaryType: 'TitlePass', message: p}), 'digest differs from EIP-712');
 });
 await check('an agent with a valid pass adds liquidity through a router, and Admitted is logged', async () => {
-  const p = await pass(), rc = await send(A1.w, {address: R1, abi: ROUTER_ABI, functionName: 'modifyLiquidity', args: [key, addParams(10n ** 21n), hookData(p, await sign(p))], gas: 3_000_000n});
+  const p = await pass(), rc = await send(A1.w, {address: R1, abi: ROUTER_ABI, functionName: 'modifyLiquidity', args: [key, addParams(10n ** 21n), hookData(p, await sign(p))], gas: G()});
   must(admittedIn(rc, p), 'no Admitted(agentId, account, titleHash) log');
 });
 await check('an agent with a valid pass swaps through a router, and Admitted is logged', async () => {
-  const p = await pass(), rc = await send(A1.w, {address: R1, abi: ROUTER_ABI, functionName: 'swap', args: [key, swapParams(), hookData(p, await sign(p))], gas: 3_000_000n});
+  const p = await pass(), rc = await send(A1.w, {address: R1, abi: ROUTER_ABI, functionName: 'swap', args: [key, swapParams(), hookData(p, await sign(p))], gas: G()});
   must(admittedIn(rc, p), 'no Admitted log');
 });
 await check('the agent wallet is admitted when it differs from the owner', async () => {
@@ -171,7 +214,7 @@ await check('the owner is admitted when the agent wallet differs', async () => {
   must(await calls(A2.a.address, R1, swapData(hookData(p, await sign(p)))), 'refused');
 });
 await check('an agent contract that is the locker itself is admitted as sender', async () => {
-  const p = await pass({agentId: idR2, account: R2}), rc = await send(S.w, {address: R2, abi: ROUTER_ABI, functionName: 'swap', args: [key, swapParams(), hookData(p, await sign(p))], gas: 3_000_000n});
+  const p = await pass({agentId: idR2, account: R2}), rc = await send(S.w, {address: R2, abi: ROUTER_ABI, functionName: 'swap', args: [key, swapParams(), hookData(p, await sign(p))], gas: G()});
   must(admittedIn(rc, p), 'no Admitted log');
 });
 await check('a pass exactly MAX_PASS_AGE long is accepted', async () => {
@@ -207,7 +250,7 @@ await check('refused: a pass after the agent is sold', async () => {
   await refused(A3.a.address, R1, swapData(hd));
 });
 await check('removing liquidity needs no pass', async () => {
-  await send(A1.w, {address: R1, abi: ROUTER_ABI, functionName: 'modifyLiquidity', args: [key, addParams(-(10n ** 18n)), '0x'], gas: 3_000_000n});
+  await send(A1.w, {address: R1, abi: ROUTER_ABI, functionName: 'modifyLiquidity', args: [key, addParams(-(10n ** 18n)), '0x'], gas: G()});
 });
 await check('a direct beforeSwap call that is not from the PoolManager reverts', async () => {
   const p = await pass(), data = encodeFunctionData({abi: GATE_ABI, functionName: 'beforeSwap', args: [A1.a.address, key, swapParams(), hookData(p, await sign(p))]});

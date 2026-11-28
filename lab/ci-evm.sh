@@ -5,12 +5,13 @@
 #   2. build  (--network none, read-only trees): forge compiles the harness contracts, then the submitted hook on its own.
 #   3. check  anvil forks Robinhood Chain (the only container with internet); the harness reaches anvil over an internal
 #             network. The submitted hook runs only as EVM bytecode inside the fork.
-# Usage: ci-evm.sh <base dir> <tree dir>
+# Usage: ci-evm.sh <base dir> <tree dir> "<changed tool names>"
+# Only jobs whose tool folder this change touches run (a merged tool never runs again in later pull requests).
 set -euo pipefail
-BASE=$(cd "$1" && pwd); TREE=$(cd "$2" && pwd); W=${RUNNER_TEMP:-/tmp}/lab-evm; mkdir -p "$W"
-D=$BASE/lab/deps.json; NODE=$(jq -r .nodeImage "$D"); FOUNDRY=$(jq -r .foundryImage "$D")
-jobs=$(for j in "$BASE"/jobs/*/job.json; do [ "$(jq -r '.kind // "js"' "$j")" = evm ] || continue; t=$(jq -r .tool "$j"); [ -d "$TREE/tools/$t" ] && echo "$j"; done || true)
-[ -z "$jobs" ] && { echo "evm: no EVM job tool present, nothing to check"; exit 0; }
+BASE=$(cd "$1" && pwd); TREE=$(cd "$2" && pwd); CHANGED=" ${3:-} "; W=${RUNNER_TEMP:-/tmp}/lab-evm; mkdir -p "$W"
+D=$BASE/lab/deps.json; NODE=$(jq -r .nodeImage "$D"); FOUNDRY=$(jq -r .foundryImage "$D"); GASLIMIT=$(jq -r .fork.blockGasLimit "$D")
+jobs=$(for j in "$BASE"/jobs/*/job.json; do [ "$(jq -r '.kind // "js"' "$j")" = evm ] || continue; t=$(jq -r .tool "$j"); case "$CHANGED" in *" $t "*) [ -d "$TREE/tools/$t" ] && echo "$j";; esac; done || true)
+[ -z "$jobs" ] && { echo "evm: this change touches no EVM job tool, nothing to check"; exit 0; }
 
 echo "evm: deps (pinned)"
 mkdir -p "$W/deps/solc" "$W/out"
@@ -33,11 +34,14 @@ for j in $jobs; do
   docker network create --internal "lab-$id" >/dev/null
   rpc=""; for u in $(jq -r '.forkRpc[]' "$D"); do curl -fsS -m 10 -H 'content-type: application/json' -A 'group-lab-ci/1' -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' "$u" | grep -q '"0x1237"' && { rpc=$u; break; }; done
   [ -n "$rpc" ] || { echo "evm: no Robinhood Chain RPC answered"; exit 1; }
-  docker run -d --rm --name "anvil-$id" --read-only --tmpfs /tmp:rw,size=256m --user "$(id -u):$(id -g)" -e HOME=/tmp --entrypoint anvil "$FOUNDRY" --host 0.0.0.0 --port 8545 --fork-url "$rpc" --silent >/dev/null
+  # anvil runs the submitted bytecode: hardened like the build, with a 30M block gas limit (so no call gets 2^50 gas).
+  docker run -d --rm --name "anvil-$id" --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 3g --cpus 2 --tmpfs /tmp:rw,size=256m \
+    --user "$(id -u):$(id -g)" -e HOME=/tmp --entrypoint anvil "$FOUNDRY" --host 0.0.0.0 --port 8545 --fork-url "$rpc" --gas-limit "$GASLIMIT" --silent >/dev/null
   docker network connect "lab-$id" "anvil-$id"
   set +e
-  docker run --rm --network "lab-$id" --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,size=64m --user "$(id -u):$(id -g)" \
-    -e LAB_OUT=/out -e LAB_RPC="http://anvil-$id:8545" -e LAB_DEPS=/h -v "$BASE:/base:ro" -v "$out:/out:ro" -v "$W/deps/harness-$id:/h:ro" "$NODE" node "/base/$rel/run.mjs"
+  docker run --rm --network "lab-$id" --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 1g --cpus 2 --tmpfs /tmp:rw,size=64m --user "$(id -u):$(id -g)" \
+    -e LAB_OUT=/out -e LAB_RPC="http://anvil-$id:8545" -e LAB_DEPS=/h -e LAB_SRC="/lab/tools/$tool/src" -e LAB_PINS=/base/lab/deps.json \
+    -v "$BASE:/base:ro" -v "$TREE:/lab:ro" -v "$out:/out:ro" -v "$W/deps/harness-$id:/h:ro" "$NODE" node "/base/$rel/run.mjs"
   rc=$?; set -e
   docker rm -f "anvil-$id" >/dev/null 2>&1 || true; docker network rm "lab-$id" >/dev/null 2>&1 || true
   [ $rc -eq 0 ] || { echo "evm: job $id FAIL"; exit 1; }

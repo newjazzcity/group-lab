@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-// Group Lab job 001 acceptance: a plain ERC-20 for fresh test pools (protected).
+// Group Lab job 001 acceptance: a plain ERC-20 for fresh test pools; the harness names it at random each run (protected).
 pragma solidity 0.8.26;
 
 contract TestToken {
     string public name;
-    string public constant symbol = "LAB";
+    string public symbol;
     uint8 public constant decimals = 18;
     uint256 public totalSupply;
     mapping(address => uint256) public balanceOf;
@@ -13,8 +13,9 @@ contract TestToken {
     event Transfer(address indexed from, address indexed to, uint256 amount);
     event Approval(address indexed owner, address indexed spender, uint256 amount);
 
-    constructor(string memory name_) {
+    constructor(string memory name_, string memory symbol_) {
         name = name_;
+        symbol = symbol_;
     }
 
     function mint(address to, uint256 amount) external {
