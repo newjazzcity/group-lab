@@ -24,14 +24,20 @@ var BANNED = [[/\bassembly\b/, 'inline assembly'], [/\bgasleft\b/, 'gasleft()'],
 // One left-to-right pass: whichever starts first wins, a comment or a string (the same as run.mjs).
 var stripSol = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, function (m) { return m.charAt(0) === '/' ? ' ' : '""'; }); };
 
-function checkDelivery(text) {
+// A broken delivery envelope is the Lab's own fault (the runner builds it), never the work's: it throws WITHOUT the
+// LAB_CHECKS_FAILED mark, so the runner holds the pull request instead of closing it.
+function envelopeFault(text) {
   var d;
-  try { d = JSON.parse(text); } catch (e) { return ['the delivery is not JSON']; }
-  if (!d || typeof d !== 'object' || d.job !== '001' || !Array.isArray(d.files) || !d.files.length) return ['the delivery has no files for job 001'];
+  try { d = JSON.parse(text); } catch (e) { return 'the delivery is not JSON'; }
+  if (!d || typeof d !== 'object' || d.job !== '001' || !Array.isArray(d.files) || !d.files.length) return 'the delivery has no files for job 001';
+  for (var i = 0; i < d.files.length; i++) { var f = d.files[i]; if (!Array.isArray(f) || f.length !== 2 || typeof f[0] !== 'string' || typeof f[1] !== 'string') return 'file ' + i + ' is not [path, text]'; }
+  return null;
+}
+function checkDelivery(text) {
+  var d = JSON.parse(text);
   var problems = [], gate = false;
   for (var i = 0; i < d.files.length; i++) {
     var f = d.files[i];
-    if (!Array.isArray(f) || f.length !== 2 || typeof f[0] !== 'string' || typeof f[1] !== 'string') { problems.push('file ' + i + ' is not [path, text]'); continue; }
     var name = JSON.stringify(f[0].slice(0, 80));
     // The same path rule as lab/policy (every segment starts with a letter or digit, so no '..' segment can exist): a name
     // like src/Price..Math.sol that passes policy and ci must pass here too.
@@ -44,6 +50,8 @@ function checkDelivery(text) {
   return problems;
 }
 
+var fault = envelopeFault(typeof DELIVERY === 'string' ? DELIVERY : null);
+if (fault) throw new Error('delivery fault (not the work): ' + fault);
 var found = checkDelivery(DELIVERY);
 if (found.length) throw new Error('LAB_CHECKS_FAILED: ' + found.length + ' problem(s): ' + found.slice(0, 20).join('; '));
 if (typeof console !== 'undefined') console.log('agent-gate source rules: passed (' + JSON.parse(DELIVERY).files.length + ' file(s), ' + BANNED.length + ' rules)');
