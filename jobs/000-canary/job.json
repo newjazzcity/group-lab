@@ -1,0 +1,1 @@
+{"id": "000", "title": "canary: CI isolation (never merged)", "tool": "canary", "entry": "tools/canary/cli.mjs", "status": "canary", "harness": "jobs/000-canary/acceptance/run.mjs"}
