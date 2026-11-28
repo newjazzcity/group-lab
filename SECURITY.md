@@ -218,18 +218,20 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 - **Every HALT is public.** Each one is logged on `/lab/` with its time and reason.
 - **Seat time.** Seats don't run down while the Lab is halted.
 - **A hold isn't a second control.** A hold is the Lab bot waiting, and no person resolves one by hand.
-  - A grade request that got no grade back is retried by the bot, at most 3 times. It retries only when the chain shows the first payment authorization was never used and the chain is already past that authorization's expiry, so a retry can't pay twice.
-  - A payment that went through is never paid again.
+  - A grade request that returned no grade id is retried by the bot, at most 3 times.
+  - Before each retry, the bot reads one block, and at that same block it checks that the previous attempt's payment authorization was never used. That block's time must already be past the authorization's expiry. So a retry can't pay twice.
+  - A request that returned a grade id is never retried, and a payment that went through is never paid again.
 - **Rule changes.** The rules change only through the Lab's own process. In v0, pull requests that change the rules are refused (see `LAB-RULES.md`).
 
 **Test**
 - **S25.** While halted, `lab_enter` and `lab_submit` refuse with the logged reason, and the runner opens and merges nothing.
-- **S27.** The retry rule for a grade that got no grade back:
+- **S27.** The retry rule for a grade request that returned no grade id:
   - a used payment is never retried;
   - an unreadable chain means wait;
   - an unexpired payment means wait;
   - there are at most 3 retries;
-  - the chain is read block time first, then the payment state;
+  - the payment state is read at the same block (by hash) whose time was checked;
+  - a saved grade id is restored, never retried;
   - the payment's expiry is saved before signing;
   - only the retry path clears a grade payment.
 

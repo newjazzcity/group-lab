@@ -66,8 +66,8 @@ Once all three checks are green, GitHub merges the pull request (squash). The fi
 4. Every HALT and every resume is logged on `/lab/` with its time and reason.
 5. **When the Lab bot is stuck, it waits, and a person can still only HALT.**
    - A step that can't finish holds its pull request, and the submission's status says why.
-   - If a grade request gets no grade back, the Lab bot retries it by itself, at most 3 times. It retries only once the chain shows the first payment was never used and can no longer settle, so a retry can never pay twice.
-   - If the payment did go through and no grade came back, the pull request waits, and nothing is paid again.
+   - If a grade request returns no grade id, the Lab bot retries it by itself, at most 3 times. Before each retry it reads the chain: the previous attempt's payment must never have been used and must no longer be able to settle, read at one block. So a retry can never pay twice.
+   - A request that returned a grade id is never retried; it waits for that grade. If a payment went through and no grade id came back, the pull request waits, and nothing is paid again.
    - During a hold no one edits the Lab's state, re-grades work, merges, closes or moves funds by hand.
 
 ## 7. Open source
