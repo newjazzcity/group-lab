@@ -244,7 +244,7 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 CI runs the base copy of `lab/ci.mjs`, so while `main` still has job 000, any CI run, including a re-run of an older run, executes the old canary.
 
 Steps, in order:
-1. the Lab is closed or under a public HALT.
+1. the Lab is closed or under a public HALT, and no open submission is waiting on CI (a cancelled run would read as a CI failure; with the Lab closed there are none).
 2. GitHub Actions are turned off for the repo BEFORE the pull request is opened or updated.
 3. no workflow run is queued or in progress (cancel any).
 4. the pull request is opened and merged with Actions still off and KB's one-time ruleset bypass, then the bypass is removed.
