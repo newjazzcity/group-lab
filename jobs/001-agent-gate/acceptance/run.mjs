@@ -38,7 +38,7 @@ const BANNED = [[/\bassembly\b/, 'inline assembly'], [/\bgasleft\b/, 'gasleft()'
   [/\bnew\s+(?!(bytes|string)\s*\()[A-Za-z_][A-Za-z0-9_]*\s*[({]/, 'contract creation'], [/\bcreate2\b/, 'create2'], [/(?<![0-9a-fA-Fx])0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/, 'a hard-coded address'], [/\baddress\s*\(\s*uint160\s*\(/, 'a computed address']];
 // One left-to-right pass: whichever starts first wins, a comment or a string. Stripping comments before strings let a
 // string holding // or /* hide the code after it from the ban (Codex review 11-28).
-const stripSol = t => t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, m => m[0] === '/' ? ' ' : '""');
+const stripSol = t => t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\(?:\r\n|[\s\S]))*"|'(?:[^'\\\n]|\\(?:\r\n|[\s\S]))*'/g, m => m[0] === '/' ? ' ' : '""');
 function sources(dir, out = []) { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) sources(p, out); else if (n.endsWith('.sol')) out.push(p); } return out; }
 const banned = [];
 for (const f of sources(SRC)) { const t = stripSol(readFileSync(f, 'utf8')); for (const [re, why] of BANNED) if (re.test(t)) banned.push(`${f.slice(SRC.length + 1)}: ${why}`); }

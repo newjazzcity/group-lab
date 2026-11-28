@@ -22,7 +22,7 @@ var BANNED = [[/\bassembly\b/, 'inline assembly'], [/\bgasleft\b/, 'gasleft()'],
   [/\.\s*balance\b/, 'balance reads'], [/\.\s*code(hash)?\b/, 'code or codehash reads'], [/\b(extcodehash|extcodesize|selfdestruct|delegatecall|callcode)\b/, 'low-level introspection or delegation'],
   [/\bnew\s+(?!(bytes|string)\s*\()[A-Za-z_][A-Za-z0-9_]*\s*[({]/, 'contract creation'], [/\bcreate2\b/, 'create2'], [/(^|[^0-9a-fA-Fx])0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/, 'a hard-coded address'], [/\baddress\s*\(\s*uint160\s*\(/, 'a computed address']];
 // One left-to-right pass: whichever starts first wins, a comment or a string (the same as run.mjs).
-var stripSol = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, function (m) { return m.charAt(0) === '/' ? ' ' : '""'; }); };
+var stripSol = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\(?:\r\n|[\s\S]))*"|'(?:[^'\\\n]|\\(?:\r\n|[\s\S]))*'/g, function (m) { return m.charAt(0) === '/' ? ' ' : '""'; }); };
 
 // A broken delivery envelope is the Lab's own fault (the runner builds it), never the work's: it throws WITHOUT the
 // LAB_CHECKS_FAILED mark, so the runner holds the pull request instead of closing it.
