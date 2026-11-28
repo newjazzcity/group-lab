@@ -32,7 +32,9 @@ function checkDelivery(text) {
     var f = d.files[i];
     if (!Array.isArray(f) || f.length !== 2 || typeof f[0] !== 'string' || typeof f[1] !== 'string') { problems.push('file ' + i + ' is not [path, text]'); continue; }
     var name = JSON.stringify(f[0].slice(0, 80));
-    if (!/^src\/[A-Za-z0-9_./-]+\.sol$/.test(f[0]) || f[0].indexOf('..') >= 0) { problems.push(name + ': not a .sol file under src/'); continue; }
+    // The same path rule as lab/policy (every segment starts with a letter or digit, so no '..' segment can exist): a name
+    // like src/Price..Math.sol that passes policy and ci must pass here too.
+    if (!/^src(\/[A-Za-z0-9][A-Za-z0-9._-]*)+$/.test(f[0]) || !/\.sol$/.test(f[0])) { problems.push(name + ': not a .sol file under src/'); continue; }
     var t = stripSol(f[1]);
     for (var k = 0; k < BANNED.length; k++) if (BANNED[k][0].test(t)) problems.push(name + ': ' + BANNED[k][1]);
     if (f[0] === 'src/AgentGate.sol' && /\bcontract\s+AgentGate\b/.test(t)) gate = true;
