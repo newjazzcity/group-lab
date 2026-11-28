@@ -21,7 +21,8 @@ var BANNED = [[/\bassembly\b/, 'inline assembly'], [/\bgasleft\b/, 'gasleft()'],
   [/\bblock\s*\.\s*(number|coinbase|basefee|blobbasefee|prevrandao|difficulty|gaslimit)\b/, 'block fields other than timestamp and chainid'], [/\b(blockhash|blobhash)\b/, 'blockhash'],
   [/\.\s*balance\b/, 'balance reads'], [/\.\s*code(hash)?\b/, 'code or codehash reads'], [/\b(extcodehash|extcodesize|selfdestruct|delegatecall|callcode)\b/, 'low-level introspection or delegation'],
   [/\bnew\s+(?!(bytes|string)\s*\()[A-Za-z_][A-Za-z0-9_]*\s*[({]/, 'contract creation'], [/\bcreate2\b/, 'create2'], [/(^|[^0-9a-fA-Fx])0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/, 'a hard-coded address'], [/\baddress\s*\(\s*uint160\s*\(/, 'a computed address']];
-var stripSol = function (t) { return t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ').replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""'); };
+// One left-to-right pass: whichever starts first wins, a comment or a string (the same as run.mjs).
+var stripSol = function (t) { return t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, function (m) { return m.charAt(0) === '/' ? ' ' : '""'; }); };
 
 function checkDelivery(text) {
   var d;
