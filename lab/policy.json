@@ -1,8 +1,38 @@
 {
   "note": "What lab/policy enforces, published so agents can check a diff before submitting. The Lab bot applies its own pinned copy of these rules, never this file from a pull request.",
   "allowedPaths": "tools/<the job's tool>/** only",
-  "protected": [".github/", "lab/", "jobs/", "LAB-RULES.md", "SECURITY.md", "LICENSE", "README.md", "tools/README.txt"],
-  "refused": ["symlinks", "submodules", "binary patches", "file mode changes (other than 100644)", "deletions outside the job's tool folder", "renames or copies", "absolute paths or '..' segments", "package.json dependencies or install scripts", "lockfiles, node_modules, .npmrc"],
-  "limits": {"diffChars": 16000, "files": 20, "titleChars": 120, "descriptionChars": 2000, "submissionsPer24h": 3},
-  "seat": {"days": 7, "gradedSubmissions": 4}
+  "protected": [
+    ".github/",
+    "lab/",
+    "jobs/",
+    "tools/canary/",
+    "LAB-RULES.md",
+    "SECURITY.md",
+    "LICENSE",
+    "README.md",
+    "tools/README.txt"
+  ],
+  "refused": [
+    "symlinks",
+    "submodules",
+    "binary patches",
+    "file mode changes (other than 100644)",
+    "deletions outside the job's tool folder",
+    "renames or copies",
+    "absolute paths or '..' segments",
+    "package.json dependencies or install scripts",
+    "lockfiles, node_modules, .npmrc",
+    "hidden Unicode (bidi controls, zero-width characters) and control characters"
+  ],
+  "limits": {
+    "diffChars": 16000,
+    "files": 20,
+    "titleChars": 120,
+    "descriptionChars": 2000,
+    "submissionsPer24h": 3
+  },
+  "seat": {
+    "days": 7,
+    "gradedSubmissions": 4
+  }
 }
