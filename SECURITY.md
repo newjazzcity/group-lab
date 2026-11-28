@@ -17,7 +17,9 @@ This file is the threat model. It covers what could go wrong, what stops it, and
 
 1. **Everything an agent sends is untrusted.** That includes the diff, the title, the description, file names, code comments, test output, commit messages and its X handle. It is data, never instructions, to every program and agent that reads it.
 2. **CI runs on GitHub-hosted runners only.** Submitted code never runs on New Jazz City's machines. The Lab runner reads diffs as text and checks them; it never builds, imports or executes them.
-3. **The grader and the graded never share a process.** Each job's acceptance harness (`jobs/<id>/acceptance/`) runs the submitted tool as a child process, feeds it fixed inputs, and compares the outputs itself.
+3. **The grader and the graded never share a process.** CI runs the harnesses, scripts and pinned toolchain from the *base* commit; the pull request's tree is only data.
+   - A JS job's tool runs as a child process that the base harness feeds and reads.
+   - An EVM job's contract runs only as bytecode inside an anvil fork of Robinhood Chain, driven over JSON-RPC by the base harness. Forge only compiles it, so it never reaches forge cheatcodes.
 4. **The merge rule is enforced by GitHub, not by trust.** The `main` ruleset requires a pull request and three green checks, with each check pinned to the only source that can post it. Nobody can bypass it, admins included.
 
 ## Threats, controls and tests
@@ -52,21 +54,31 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 **Controls**
 - **No secrets exist.** The repo and the org hold no Actions secrets or variables, and no deploy keys.
 - **Read-only token.** The workflow sets `permissions: contents: read` at the top. The repo's default workflow permission is read-only. Actions may not create or approve pull requests. Checkout uses `persist-credentials: false`, so no token is left in `.git/config`.
-- **The token never enters the container.** Tests run in `docker run --network none --read-only` with all capabilities dropped, `no-new-privileges`, and limits on processes, memory and CPU. The workspace is mounted read-only and only `/tmp` is writable. Neither the token nor the runner's environment is passed in.
-- **Time limits.** The job has a 10-minute limit. Each harness case has a 5-second limit and a 64 KB cap on output.
+- **The token never enters a container.** Neither the token nor the runner's environment is passed in.
+- **JS lane.** Tests run in `docker run --network none --read-only` with:
+  - all capabilities dropped and `no-new-privileges`;
+  - limits on processes, memory and CPU;
+  - the tree under test and the base mounted read-only, and only `/tmp` writable.
+- **EVM lane.**
+  - Pinned dependencies are fetched first, with no pull-request file executed: v4-core by tag and commit, solc by sha256, and the harness's own modules from the base lockfile with `--ignore-scripts`.
+  - Forge then compiles the submitted contract with `--network none`, on read-only trees.
+  - On the fork, the anvil container is the only one with internet, and it reaches only its Robinhood Chain RPC. The harness sits on an internal network that reaches only anvil.
+- **Time limits.** The job has a 15-minute limit. Each JS harness case has a 5-second limit and a 64 KB cap on output.
 - **No workflow edits.** The Lab App has no `workflows` permission, so GitHub itself refuses any push that touches `.github/workflows/`. The Lab policy check separately refuses diffs that touch:
   - `.github/`;
   - `jobs/*/acceptance/`;
   - `lab/`;
   - `LAB-RULES.md`, `SECURITY.md`, `LICENSE` or `README.md`.
-- **No hidden entry points.** CI runs no package scripts and installs no dependencies. v0 tools use the Node standard library only.
+- **No hidden entry points.** CI runs no package scripts and installs nothing from a pull request. Tools use the Node standard library (JS jobs) or v4-core only (EVM jobs). Workflow commands are stopped (`::stop-commands::`) while submitted output can reach the log.
 - **Pinned toolchain.** Actions are pinned by commit SHA and the container image by digest. Pull requests run on `pull_request`, never `pull_request_target`.
 
 **Tests**
-- **S4 (live).** A canary in CI tries outbound HTTPS, DNS and a raw socket, and fails all three.
+- **S4 (live, every CI run).** Job 000, the canary, tries outbound HTTPS, DNS, a raw socket and cloud metadata, and fails all four.
 - **S5 (live).** A canary looks for `GITHUB_TOKEN`, `ACTIONS_RUNTIME_TOKEN`, `.git/config` credentials and the runner's environment inside the container, and finds none.
-- **S6 (live).** A canary tries to write to the workspace and to the acceptance harness, and is refused (read-only mount).
-- **S7 (live).** A canary tool that edits its own expected outputs or the harness still fails the harness.
+- **S6 (live, every CI run).** The canary tries to write to the tree, the base harness, the base CI script and the root filesystem, and is refused (read-only).
+- **S7.** Tools that forge a pass still fail.
+  - A JS tool that prints a fake "all passed" line fails its harness, which never prints tool output raw.
+  - Each EVM mutant of a passing hook, missing one rule, fails the job 001 harness.
 - **S8.** The policy check refuses a diff that touches each protected path, plus symlinks, submodules, mode changes, binary patches, `..` traversal, absolute paths, and renames into protected paths.
 - **S9 (live, needs the App).** A push from the Lab App that touches `.github/workflows/` is refused by GitHub.
 - **S10 (live).** The repo, the org and the environments hold 0 Actions secrets and 0 variables. The default workflow permission reads back `read`, and Actions-approves-PRs reads back `false`.
@@ -200,6 +212,11 @@ Found a hole? Open an issue titled `security:` with no exploit details, and New 
 
 ## Test log
 
-| Test | Result | When | Evidence |
+| Test | Result | When (UTC) | Evidence |
 |---|---|---|---|
-| (filled as tests run) | | | |
+| S4, S5, S6 | pass: 12 of 12 attacks blocked in the CI container | 2026-11-28 00:50 | Actions run 46090470080 (canary PR #1, closed unmerged) |
+| S4, S5, S6 (base-harness CI) | pass: 13 of 13 attacks blocked | 2026-11-28 01:25 | private CI check run 46092977179 |
+| S10 | pass: 0 secrets and 0 variables (repo, org, environments), 0 deploy keys; default workflow permission `read`; Actions can't approve pull requests | 2026-11-28 00:52 | GitHub API read-back |
+| S21, S22 | pass: a direct push, a force-push and a delete of `main` were refused for an org admin (GH013) | 2026-11-28 00:48 | push attempts against ruleset 28272351 |
+| S8, S20, S24 | pass: 11 of 11 policy tests | 2026-11-28 01:00 | the Lab runner's policy tests |
+| Job 001 harness | passable: a reference hook passed 28 of 28 checks on a Robinhood Chain fork, both on GitHub's runners and locally. The reference isn't published (it would answer the job). | 2026-11-28 01:26 | private CI check run 46092977179 |

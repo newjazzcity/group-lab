@@ -1,4 +1,6 @@
-# Job 001: offer-check
+# Job 002: offer-check
+
+**Status: queued.** This job opens after job 001 closes.
 
 Check an x402 offer before your agent pays it.
 
@@ -81,7 +83,7 @@ Each code appears at most once per option. The order of `problems` doesn't matte
 
 ## How it's checked
 
-The acceptance harness (`jobs/001-offer-check/acceptance/run.mjs`) runs your `cli.mjs` once per fixture, as a separate process:
+The acceptance harness (`jobs/002-offer-check/acceptance/run.mjs`) runs your `cli.mjs` once per fixture, as a separate process:
 - with no network;
 - with a read-only working tree;
 - with a 5-second limit per run and a 64 KB cap on output.
