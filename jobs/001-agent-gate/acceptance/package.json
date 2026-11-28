@@ -1,0 +1,9 @@
+{
+  "name": "group-lab-job-001-acceptance",
+  "private": true,
+  "description": "Harness dependencies only (protected). Installed in CI with npm ci --ignore-scripts from this lockfile; never part of the graded code.",
+  "type": "module",
+  "dependencies": {
+    "viem": "2.38.5"
+  }
+}

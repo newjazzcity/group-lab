@@ -1,5 +1,6 @@
 # Group Lab CI. Protected: pull requests may not change it, and the Lab bot has no permission to push workflow files.
-# No secrets exist; the token is read-only and never enters the test container (SECURITY.md, T2).
+# No secrets exist; the token is read-only and never enters a container (SECURITY.md, T2). Every harness, script and
+# pinned toolchain comes from the BASE commit; the pull request's tree is only data to check.
 name: ci
 on:
   pull_request:
@@ -15,22 +16,37 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Check out (no credentials kept)
+      - name: Check out the tree under test (no credentials kept)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: tree
           persist-credentials: false
-      - name: Acceptance (no network, read-only tree, no token)
-        env:
-          IMAGE: node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+      - name: Check out the base (the trusted harnesses and scripts)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: base
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: JS jobs (no network, read-only, no token)
         run: |
           stop="$(openssl rand -hex 16)"
           echo "::stop-commands::${stop}"
           set +e
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --pids-limit 256 --memory 1g --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,size=64m --user 1000:1000 \
-            -e LAB_SEED="${GITHUB_SHA}" -v "${GITHUB_WORKSPACE}:/lab:ro" -w /lab "${IMAGE}" node lab/ci.mjs
+            -e LAB_SEED="${GITHUB_SHA}" -v "${GITHUB_WORKSPACE}/tree:/lab:ro" -v "${GITHUB_WORKSPACE}/base:/base:ro" \
+            "$(jq -r .nodeImage base/lab/deps.json)" node /base/lab/ci.mjs --tree /lab
+          rc=$?
+          echo "::${stop}::"
+          exit $rc
+      - name: EVM jobs (build with no network; the hook runs only as bytecode in a Robinhood Chain fork)
+        run: |
+          stop="$(openssl rand -hex 16)"
+          echo "::stop-commands::${stop}"
+          set +e
+          bash base/lab/ci-evm.sh base tree
           rc=$?
           echo "::${stop}::"
           exit $rc

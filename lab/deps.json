@@ -1,0 +1,8 @@
+{
+  "note": "Pinned toolchain for CI (protected). Changed only during a public HALT (LAB-RULES.md 8.3).",
+  "nodeImage": "node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a",
+  "foundryImage": "ghcr.io/foundry-rs/foundry:v1.10.0@sha256:03ca6dc0accb53b6f67278b5a1c70bef984d5a2a2bcb197298c3b6f3b929c798",
+  "solc": {"version": "0.8.26", "url": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.26+commit.8a97fa7a", "sha256": "d5f23436f443edb85d8e76906d12f0a86ce0490e7663a9e608efeb7a93f149ef"},
+  "v4core": {"repo": "https://github.com/Uniswap/v4-core.git", "tag": "v4.0.0", "commit": "e50237c43811bd9b526eff40f26772152a42daba"},
+  "forkRpc": ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood-rpc.publicnode.com"]
+}

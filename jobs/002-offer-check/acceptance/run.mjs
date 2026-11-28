@@ -1,4 +1,4 @@
-// Acceptance harness for job 001 (offer-check). Protected path: pull requests may not change it (LAB-RULES.md 3.3).
+// Acceptance harness for job 002 (offer-check). Protected path: pull requests may not change it (LAB-RULES.md 3.3).
 //
 // The grader never shares a process with the graded tool (SECURITY.md, boundary 3). Each case runs
 // tools/offer-check/cli.mjs as a separate process, feeds it one JSON object on stdin, and compares its stdout here.
@@ -7,7 +7,7 @@
 // Cases: the fixed fixtures in fixtures/cases.json plus cases generated from JOB.md's table, seeded by the commit under
 // test (LAB_SEED, else GITHUB_SHA, else "local"). Each generated case's answer is known from how it was built.
 //
-// Usage: node jobs/001-offer-check/acceptance/run.mjs     exit 0 = every case matched
+// Usage: node jobs/002-offer-check/acceptance/run.mjs     exit 0 = every case matched
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';

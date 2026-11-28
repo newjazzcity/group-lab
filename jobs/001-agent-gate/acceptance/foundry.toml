@@ -1,0 +1,12 @@
+# Group Lab job 001 acceptance build (protected). Paths and remappings come from the command line (see run.mjs header).
+[profile.default]
+src = "src"
+libs = []
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+offline = true
+ffi = false
+fs_permissions = []
+bytecode_hash = "none"
+cbor_metadata = false

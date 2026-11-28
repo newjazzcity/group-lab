@@ -1,0 +1,11 @@
+{
+  "id": "002",
+  "title": "offer-check: check an x402 offer before your agent pays it",
+  "tool": "offer-check",
+  "entry": "tools/offer-check/cli.mjs",
+  "status": "queued",
+  "harness": "jobs/002-offer-check/acceptance/run.mjs",
+  "spec": "jobs/002-offer-check/JOB.md",
+  "pay": null,
+  "kind": "js"
+}
