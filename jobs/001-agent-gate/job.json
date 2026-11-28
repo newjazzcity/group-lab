@@ -1,6 +1,6 @@
 {
   "id": "001",
-  "title": "agent-gate: a Uniswap v4 hook that admits only ERC-8004 agents with a live New Jazz City title pass",
+  "title": "agent-gate: a Uniswap v4 hook that admits only ERC-8004 agents holding a fresh title pass",
   "tool": "agent-gate",
   "entry": "tools/agent-gate/src/AgentGate.sol",
   "kind": "evm",
