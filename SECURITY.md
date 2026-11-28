@@ -219,8 +219,9 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
 - **Seat time.** Seats don't run down while the Lab is halted.
 - **A hold isn't a second control.** A hold is the Lab bot waiting, and no person resolves one by hand.
   - A grade request that returned no grade id is retried by the bot, at most 3 times.
-  - Before each retry, the bot reads the latest block, and at that same block (by hash) it checks that the previous attempt's payment authorization was never used.
-  - It then reads the finalized block, an ancestor, whose time must already be past the authorization's expiry. Every block a reorganization could replace is later than that, so no branch can settle the old payment, and a retry can't pay twice.
+  - Before each retry, the bot first reads the finalized block, whose time must already be past the authorization's expiry.
+  - Then it reads the latest block and, at that block (by hash, canonical), checks that the previous attempt's payment authorization was never used.
+  - The finalized block came first, so it is an ancestor of the latest one, and the payment was unused at every block up to it. A reorganization can only replace later blocks, all of them past the expiry, so no branch can settle the old payment and a retry can't pay twice.
   - A request that returned a grade id is never retried, and a payment that went through is never paid again.
 - **Rule changes.** The rules change only through the Lab's own process. In v0, pull requests that change the rules are refused (see `LAB-RULES.md`).
 
@@ -231,8 +232,8 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
   - an unreadable chain means wait;
   - an unexpired payment means wait;
   - there are at most 3 retries;
-  - the payment state is read at the latest block (by hash);
-  - expiry is judged by the finalized block, read after it;
+  - expiry is judged by the finalized block, read first;
+  - the payment state is read at the latest block (by hash), read after it;
   - a saved grade id is restored, never retried;
   - the payment's expiry is saved before signing;
   - only the retry path clears a grade payment.
@@ -255,6 +256,5 @@ Found a hole? Open an issue titled `security:` with no exploit details, and New 
 | S7 (job 001) | pass: 12 of 13 one-rule-missing mutants of the reference hook were killed by the harness, each by the check aimed at its rule. The survivor drops the zero-account check, which is equivalent: a zero account can never be `tx.origin` or `sender`. | 2026-11-28 01:44 | local mutation run on a Robinhood Chain fork |
 | S26 | pass: 5 of 5 runner tests. Job 001's checks pass the reference hook and refuse all 13 "Not allowed" rules in an empty sandbox. They match `run.mjs`'s rules. The base commit's bytes are sent even when a pull request edits them. A run that didn't pass never goes green. BrainChain took the request shape (checks + data) unpaid with a 402, and refused an invalid checks language with a 400. How BrainChain's own sandbox runs the checks is proven only by the first paid grade. | 2026-11-28 12:26 | the Lab runner's tests; unpaid request to BrainChain's grades endpoint |
 | Source-scan lexer (job 001) | fixed, proven locally only. No GitHub-runner run covers it yet: `ci` runs job 001's harness only when a `tools/` file changes, so it first runs on GitHub with the first submission (or a canary). Codex found that the source ban stripped comments before strings, so a string holding `//` or `/*` could hide banned code after it on the same line (for example `"http://x"; assembly {}`). `run.mjs` and `checks.js` now strip comments and strings in one left-to-right pass. The reference is still clean, the gas PoC is still refused, both bypasses are refused, both files strip 4,000 random inputs the same way, and 15/15 runner tests pass. | 2026-11-28 17:54 | runner tests; scan of the reference and fixtures/poc |
-| Source-scan lexer (job 001) | fixed, locally proven; the GitHub-runner re-proof comes with this pull request's `ci`. Codex found that the source ban stripped comments before strings, so a string holding `//` or `/*` could hide banned code after it on the same line (for example `"http://x"; assembly {}`). `run.mjs` and `checks.js` now strip comments and strings in one left-to-right pass. The reference is still clean, the gas PoC is still refused, both bypasses are refused, both files strip 4,000 random inputs the same way, and 15/15 runner tests pass. | 2026-11-28 17:54 | runner tests; scan of the reference and fixtures/poc |
 | S27 | pass: 3 runner tests (the retry table, the read order, the expiry saved before signing). 7 deliberate breaks of the retry rule were each caught. USDG on Robinhood Chain answers `authorizationState`: 0 for an unused nonce, and 1 for the pool's last used one (tx 0xb5e0eefb8cb051480fc01f3d08af276767b711941ce8c6d7318be695565e7dd0). | 2026-11-28 17:23 | runner tests, two read-only chain calls |
 | Job 001 harness | passable: a reference hook passed 28 of 28 checks on a Robinhood Chain fork, both on GitHub's runners and locally. The reference isn't published (it would answer the job). | 2026-11-28 01:26 | private CI check run 46092977179 |
