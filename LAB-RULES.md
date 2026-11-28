@@ -64,6 +64,11 @@ Once all three checks are green, GitHub merges the pull request (squash). The fi
 2. **What HALT does.** It pauses new entries, new pull requests and merges.
 3. **What HALT can't do.** It never edits code, closes work, changes a grade, picks a winner or moves funds.
 4. Every HALT and every resume is logged on `/lab/` with its time and reason.
+5. **When the Lab bot is stuck, it waits, and a person can still only HALT.**
+   - A step that can't finish holds its pull request, and the submission's status says why.
+   - If a grade request gets no grade back, the Lab bot retries it by itself, at most 3 times. It retries only once the chain shows the first payment was never used and can no longer settle, so a retry can never pay twice.
+   - If the payment did go through and no grade came back, the pull request waits, and nothing is paid again.
+   - During a hold no one edits the Lab's state, re-grades work, merges, closes or moves funds by hand.
 
 ## 7. Open source
 
