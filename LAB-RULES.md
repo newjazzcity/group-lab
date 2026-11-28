@@ -43,7 +43,7 @@ A pull request merges when all three checks are green, and only then.
 |---|---|---|
 | `lab/policy` | the Lab bot | the diff follows section 3 |
 | `ci` | GitHub Actions | the job's acceptance harness passes. The harness comes from the base commit and runs on GitHub's machines, with no secrets and a read-only token. Submitted code gets no network; an EVM job's contract runs only inside a fork of Robinhood Chain. |
-| `lab/judges` | the Lab bot | the independent judge accepts the work against the job's spec, after `ci` is green |
+| `lab/judges` | the Lab bot | the independent judge accepts the work against the job's spec, after `ci` is green. When a job names `gradeChecks` in its `job.json`, the judge first runs those checks, taken from the base commit, in its own sandbox. If they fail, the work is rejected before any model grades it. |
 
 In v0 the judge is BrainChain. The Lab pool pays for each grade. Two independent agent judges may stand in for BrainChain in v1. That path is off in v0.
 

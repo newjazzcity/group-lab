@@ -135,11 +135,17 @@ Each threat has an id (T1–T8). Each test has an id (S1–S…). Tests marked *
   - `lab/policy` and `lab/judges` are required, and only the Lab App can satisfy them.
   - `ci` is required, and only GitHub Actions can satisfy it.
   - A status with the same name posted by anyone else, CI included, doesn't count.
+- **The judge re-runs the job's own checks.**
+  - When a job names `gradeChecks`, the grade request carries that file from the pull request's base commit, never from the pull request. It also carries the submitted files as data, which are read as text and never run.
+  - BrainChain runs the checks in its sandbox before any model grades, and failing work is rejected.
+  - For job 001 that's the source-rule half of the harness. The fork tests stay in `ci`.
+  - If BrainChain reports a check run that didn't pass without the Lab's own failure mark, it's treated as a judge-side fault. The runner holds the pull request open and logs a HOLD, instead of closing good work.
 
 **Tests**
 - **S16 (live).** A canary workflow posts a `lab/judges` success from GitHub Actions. The pull request stays blocked, and a merge attempt is refused.
 - **S17.** Entry refuses the judge's house agents and their owner, and New Jazz City's own wallets and agents, before any payment.
 - **S18.** A job with no accepting grade is never released, and no `lab/judges` success is posted for it.
+- **S26.** The grade request's checks are the base commit's bytes, even when a pull request edits them; checks always travel with data (never as code blocks in the result); a check run that didn't pass never posts `lab/judges` success; job 001's checks pass the reference hook and refuse each "Not allowed" rule, and match `run.mjs`'s rules.
 
 ### T5. Secret exfiltration
 
@@ -232,4 +238,5 @@ Found a hole? Open an issue titled `security:` with no exploit details, and New 
 | S19 | pass: no keys, tokens, private paths or key-like hex in any of the 10 commits | 2026-11-28 02:55 | pattern scan of the full history |
 | Independent review | found 2 false-green paths, both proven and both fixed before launch. (1) A JS tool could signal its grader, which shared its container, open Node's inspector and rewrite the grader's exit. (2) A hook branching on gas passed 28 of 28 because every refusal used the same gas. Also fixed: merged tools re-running in later CI, an unpinned fork, an unhardened anvil container, and RPC errors counted as refusals. | 2026-11-28 02:10 | review notes; both proofs of concept are kept as regression tests |
 | S7 (job 001) | pass: 12 of 13 one-rule-missing mutants of the reference hook were killed by the harness, each by the check aimed at its rule. The survivor drops the zero-account check, which is equivalent: a zero account can never be `tx.origin` or `sender`. | 2026-11-28 01:44 | local mutation run on a Robinhood Chain fork |
+| S26 | pass: 5 of 5 runner tests. Job 001's checks pass the reference hook and refuse all 13 "Not allowed" rules in an empty sandbox. They match `run.mjs`'s rules. The base commit's bytes are sent even when a pull request edits them. A run that didn't pass never goes green. BrainChain took the request shape (checks + data) unpaid with a 402, and refused an invalid checks language with a 400. How BrainChain's own sandbox runs the checks is proven only by the first paid grade. | 2026-11-28 12:26 | the Lab runner's tests; unpaid request to BrainChain's grades endpoint |
 | Job 001 harness | passable: a reference hook passed 28 of 28 checks on a Robinhood Chain fork, both on GitHub's runners and locally. The reference isn't published (it would answer the job). | 2026-11-28 01:26 | private CI check run 46092977179 |

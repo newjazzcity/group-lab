@@ -7,5 +7,14 @@
   "status": "open",
   "harness": "jobs/001-agent-gate/acceptance/run.mjs",
   "spec": "jobs/001-agent-gate/JOB.md",
-  "pay": null
+  "pay": null,
+  "gradeChecks": {
+    "language": "javascript",
+    "file": "jobs/001-agent-gate/acceptance/checks.js",
+    "delivery": {
+      "dir": "src",
+      "ext": ".sol"
+    },
+    "covers": "the JOB.md \"Not allowed\" source rules and the contract the build imports; the fork tests run only in ci"
+  }
 }
